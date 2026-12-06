@@ -39,8 +39,5 @@
   "scripts": {
     "test": "make test",
     "lint": "oxlint src"
-  },
-  "eslintConfig": {
-    "extends": "standard"
   }
 }
