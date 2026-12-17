@@ -203,6 +203,7 @@ metadata.content = renderArray(tokens)
 let index
 if (chapter && (index = chapters.indexOf(chapter[1])) > -1) {
   metadata.page = { type: 'chapter', number: index, load_files: metadata.load_files }
+  metadata.file = `${pad(index)}_${chapters[index]}`
   if (index > 0) metadata.prev_link = `${pad(index - 1)}_${chapters[index - 1]}`
   if (index < chapters.length - 1) metadata.next_link = `${pad(index + 1)}_${chapters[index + 1]}`
 } else {

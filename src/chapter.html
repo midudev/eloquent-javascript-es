@@ -1,8 +1,12 @@
 <!doctype html>
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><<t $in.title>> :: Eloquent JavaScript</title>
+  <<if $in.page && $in.page.type == "chapter">>
+    <link rel="canonical" href="https://www.eloquentjavascript.es/<<t $in.file>>.html">
+  <</if>>
   <link rel=stylesheet href="css/ejs.css">
   <<if $in.page>>
     <script>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.eloquentjavascript.es/</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/00_intro.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/01_values.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/02_program_structure.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/03_functions.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/04_data.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/05_higher_order.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/06_object.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/07_robot.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/08_error.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/09_regexp.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/10_modules.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/11_async.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/12_language.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/13_browser.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/14_dom.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/15_event.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/16_game.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/17_canvas.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/18_http.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/19_paint.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/20_node.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/21_skillsharing.html</loc></url>
+  <url><loc>https://www.eloquentjavascript.es/errata.html</loc></url>
+</urlset>
