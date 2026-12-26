@@ -1,3 +1,4 @@
+import { chapterSeo } from './seo.mjs'
 import * as PJSON from './pseudo_json.mjs'
 import { transformTokens } from './transform.mjs'
 import markdown from './markdown.mjs'
@@ -204,6 +205,7 @@ let index
 if (chapter && (index = chapters.indexOf(chapter[1])) > -1) {
   metadata.page = { type: 'chapter', number: index, load_files: metadata.load_files }
   metadata.file = `${pad(index)}_${chapters[index]}`
+  if (!epub) metadata.seo = chapterSeo(index, metadata.file)
   if (index > 0) metadata.prev_link = `${pad(index - 1)}_${chapters[index - 1]}`
   if (index < chapters.length - 1) metadata.next_link = `${pad(index + 1)}_${chapters[index + 1]}`
 } else {

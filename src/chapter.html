@@ -3,7 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><<t $in.title>> :: Eloquent JavaScript</title>
+  <<if $in.seo>>
+    <title><<t $in.seo.title>></title>
+    <meta name="description" content="<<t $in.seo.description>>">
+    <meta property="og:title" content="<<t $in.seo.title>>">
+    <meta property="og:description" content="<<t $in.seo.description>>">
+    <meta property="og:image" content="https://www.eloquentjavascript.es/og.jpg">
+    <meta property="og:url" content="https://www.eloquentjavascript.es/<<t $in.file>>.html">
+    <script type="application/ld+json"><<h $in.seo.json>></script>
+  <<else>>
+    <title><<t $in.title>> :: Eloquent JavaScript</title>
+  <</if>>
   <<if $in.page && $in.page.type == "chapter">>
     <link rel="canonical" href="https://www.eloquentjavascript.es/<<t $in.file>>.html">
   <</if>>
