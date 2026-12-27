@@ -125,6 +125,9 @@ var chapterData = [
     "include": [
       "code/journal.js",
       "code/chapter/04_data.js"
+    ],
+    "links": [
+      "code/chapter/04_data.zip"
     ]
   },
   {
@@ -170,6 +173,9 @@ var chapterData = [
       "code/scripts.js",
       "code/chapter/05_higher_order.js",
       "code/intro.js"
+    ],
+    "links": [
+      "code/chapter/05_higher_order.zip"
     ]
   },
   {
@@ -200,10 +206,10 @@ var chapterData = [
         "number": 3,
         "type": "js",
         "code": "// Tu código aquí (y el código del ejercicio anterior)\n\nfor (let value of Group.from([\"a\", \"b\", \"c\"])) {\n  console.log(value);\n}\n// → a\n// → b\n// → c",
-        "solution": "class Group {\n  #members = [];\n\n  add(value) {\n    if (!this.has(value)) {\n      this.#members.push(value);\n    }\n  }\n\n  delete(value) {\n    this.#members = this.#members.filter(v => v !== value);\n  }\n\n  has(value) {\n    return this.#members.includes(value);\n  }\n\n  static from(collection) {\n    let group = new Group;\n    for (let value of collection) {\n      group.add(value);\n    }\n    return group;\n  }\n\n  [Symbol.iterator]() {\n    return new GroupIterator(this.#members);\n  }\n}\n\nclass GroupIterator {\n  constructor(members) {\n    this.#members = members;\n    this.#position = 0;\n  }\n\n  next() {\n    if (this.#position >= this.#members.length) {\n      return {done: true};\n    } else {\n      let result = {value: this.#members[this.#position],\n                    done: false};\n      this.#position++;\n      return result;\n    }\n  }\n}\n\nfor (let value of Group.from([\"a\", \"b\", \"c\"])) {\n  console.log(value);\n}\n// → a\n// → b\n// → c"
+        "solution": "class Group {\n  #members = [];\n\n  add(value) {\n    if (!this.has(value)) {\n      this.#members.push(value);\n    }\n  }\n\n  delete(value) {\n    this.#members = this.#members.filter(v => v !== value);\n  }\n\n  has(value) {\n    return this.#members.includes(value);\n  }\n\n  static from(collection) {\n    let group = new Group;\n    for (let value of collection) {\n      group.add(value);\n    }\n    return group;\n  }\n\n  [Symbol.iterator]() {\n    return new GroupIterator(this.#members);\n  }\n}\n\nclass GroupIterator {\n  #members;\n  #position;\n\n  constructor(members) {\n    this.#members = members;\n    this.#position = 0;\n  }\n\n  next() {\n    if (this.#position >= this.#members.length) {\n      return {done: true};\n    } else {\n      let result = {value: this.#members[this.#position],\n                    done: false};\n      this.#position++;\n      return result;\n    }\n  }\n}\n\nfor (let value of Group.from([\"a\", \"b\", \"c\"])) {\n  console.log(value);\n}\n// → a\n// → b\n// → c"
       },
       {
-        "name": "Borrowing a method [3rd ed]",
+        "name": "Tomar prestado un método [3.ª ed.]",
         "file": "code/solutions/06_4_borrowing_a_method.js",
         "number": "4[3]",
         "type": "js",
@@ -213,6 +219,9 @@ var chapterData = [
     ],
     "include": [
       "code/chapter/06_object.js"
+    ],
+    "links": [
+      "code/chapter/06_object.zip"
     ]
   },
   {
@@ -249,6 +258,9 @@ var chapterData = [
     "include": [
       "code/chapter/07_robot.js",
       "code/animatevillage.js"
+    ],
+    "links": [
+      "code/chapter/07_robot.zip"
     ]
   },
   {
@@ -282,7 +294,7 @@ var chapterData = [
     "number": 9,
     "id": "09_regexp",
     "title": "Expresiones regulares",
-    "start_code": "function parseINI(string) {\n  // Comenzar con un objeto para contener los campos de nivel superior\n  let result = {};\n  let section = result;\n  for (let line of string.split(/\\r?\\n/)) {\n    let match;\n    if (match = line.match(/^(\\w+)=(.*)$/)) {\n      section[match[1]] = match[2];\n    } else if (match = line.match(/^\\[(.*)\\]$/)) {\n      section = result[match[1]] = {};\n    } else if (!/^\\s*(;|$)/.test(line)) {\n      throw new Error(\"La línea '\" + line + \"' no es válida.\");\n    }\n  };\n  return result;\n}\n\nconsole.log(parseINI(`\nname=Vasilis\n[address]\ncity=Tessaloniki`));\n",
+    "start_code": "function parseINI(string) {\n  // Comenzar con un objeto para contener los campos de nivel superior\n  let result = Object.create(null);\n  let section = result;\n  for (let line of string.split(/\\r?\\n/)) {\n    let match;\n    if (match = line.match(/^(\\w+)=(.*)$/)) {\n      section[match[1]] = match[2];\n    } else if (match = line.match(/^\\[(.*)\\]$/)) {\n      section = result[match[1]] = Object.create(null);\n    } else if (!/^\\s*(;|$)/.test(line)) {\n      throw new Error(\"La línea '\" + line + \"' no es válida.\");\n    }\n  };\n  return result;\n}\n\nconsole.log(parseINI(`\nname=Vasilis\n[address]\ncity=Tessaloniki`));\n",
     "exercises": [
       {
         "name": "Regexp golf",
@@ -323,7 +335,7 @@ var chapterData = [
         "number": 2,
         "type": "js",
         "code": "// Añade dependencias y exportaciones\n\nconst roads = [\n  \"Casa de Alicia-Casa de Bob\",\n  \"Casa de Alicia-Cabaña\",\n  \"Casa de Alicia-Oficina de Correos\",\n  \"Casa de Bob-Ayuntamiento\",\n  \"Casa de Daría-Casa de Ernie\",\n  \"Casa de Daría-Ayuntamiento\",\n  \"Casa de Ernie-Casa de Grete\",\n  \"Casa de Grete-Granja\",\n  \"Casa de Grete-Tienda\",\n  \"Plaza de Mercado-Granja\",\n  \"Plaza de Mercado-Oficina de Correos\",\n  \"Plaza de Mercado-Tienda\",\n  \"Plaza de Mercado-Ayuntamiento\",\n  \"Tienda-Ayuntamiento\"\n];",
-        "solution": "const {buildGraph} = require(\"./graph\");\n\nconst roads = [\n  \"Alice's House-Bob's House\",   \"Alice's House-Cabin\",\n  \"Alice's House-Post Office\",   \"Bob's House-Town Hall\",\n  \"Daria's House-Ernie's House\", \"Daria's House-Town Hall\",\n  \"Ernie's House-Grete's House\", \"Grete's House-Farm\",\n  \"Grete's House-Shop\",          \"Marketplace-Farm\",\n  \"Marketplace-Post Office\",     \"Marketplace-Shop\",\n  \"Marketplace-Town Hall\",       \"Shop-Town Hall\"\n];\n\nexports.roadGraph = buildGraph(roads.map(r => r.split(\"-\")));"
+        "solution": "import {buildGraph} from \"./graph.js\";\n\nconst roads = [\n  \"Casa de Alicia-Casa de Bob\",\n  \"Casa de Alicia-Cabaña\",\n  \"Casa de Alicia-Oficina de Correos\",\n  \"Casa de Bob-Ayuntamiento\",\n  \"Casa de Daría-Casa de Ernie\",\n  \"Casa de Daría-Ayuntamiento\",\n  \"Casa de Ernie-Casa de Grete\",\n  \"Casa de Grete-Granja\",\n  \"Casa de Grete-Tienda\",\n  \"Plaza de Mercado-Granja\",\n  \"Plaza de Mercado-Oficina de Correos\",\n  \"Plaza de Mercado-Tienda\",\n  \"Plaza de Mercado-Ayuntamiento\",\n  \"Tienda-Ayuntamiento\"\n];\n\nexport const roadGraph = buildGraph(roads.map(r => r.split(\"-\")));"
       }
     ],
     "include": [
@@ -362,7 +374,7 @@ var chapterData = [
         "solution": "function Promise_all(promises) {\n  return new Promise((resolve, reject) => {\n    let results = [];\n    let pending = promises.length;\n    for (let i = 0; i < promises.length; i++) {\n      promises[i].then(result => {\n        results[i] = result;\n        pending--;\n        if (pending == 0) resolve(results);\n      }).catch(reject);\n    }\n    if (promises.length == 0) resolve(results);\n  });\n}\n\n// Test code.\nPromise_all([]).then(array => {\n  console.log(\"This should be []:\", array);\n});\nfunction soon(val) {\n  return new Promise(resolve => {\n    setTimeout(() => resolve(val), Math.random() * 500);\n  });\n}\nPromise_all([soon(1), soon(2), soon(3)]).then(array => {\n  console.log(\"This should be [1, 2, 3]:\", array);\n});\nPromise_all([soon(1), Promise.reject(\"X\"), soon(3)]).then(array => {\n  console.log(\"We should not get here\");\n}).catch(error => {\n  if (error != \"X\") {\n    console.log(\"Unexpected failure:\", error);\n  }\n});"
       },
       {
-        "name": "Tracking the scalpel [3rd ed]",
+        "name": "Rastrear el bisturí [3.ª ed.]",
         "file": "code/solutions/11_1_tracking_the_scalpel.js",
         "number": "1[3]",
         "type": "js",
@@ -374,6 +386,9 @@ var chapterData = [
     "include": [
       "code/hangar2.js",
       "code/chapter/11_async.js"
+    ],
+    "links": [
+      "code/chapter/11_async.zip"
     ]
   },
   {
@@ -409,6 +424,9 @@ var chapterData = [
     ],
     "include": [
       "code/chapter/12_language.js"
+    ],
+    "links": [
+      "code/chapter/12_language.zip"
     ]
   },
   {
@@ -431,15 +449,15 @@ var chapterData = [
         "number": 1,
         "type": "html",
         "code": "<!doctype html>\n\n<h1>Montañas</h1>\n\n<div id=\"mountains\"></div>\n\n<script>\n  const MONTAÑAS = [\n    {name: \"Kilimanjaro\", height: 5895, place: \"Tanzania\"},\n    {name: \"Everest\", height: 8848, place: \"Nepal\"},\n    {name: \"Monte Fuji\", height: 3776, place: \"Japón\"},\n    {name: \"Vaalserberg\", height: 323, place: \"Países Bajos\"},\n    {name: \"Denali\", height: 6168, place: \"Estados Unidos\"},\n    {name: \"Popocatépetl\", height: 5465, place: \"México\"},\n    {name: \"Mont Blanc\", height: 4808, place: \"Italia/Francia\"}\n  ];\n\n  // Tu código aquí\n</script>",
-        "solution": "<!doctype html>\n\n<meta charset=\"utf8\">\n\n<h1>Mountains</h1>\n\n<div id=\"mountains\"></div>\n\n<script>\n  const MOUNTAINS = [\n    {name: \"Kilimanjaro\", height: 5895, place: \"Tanzania\"},\n    {name: \"Everest\", height: 8848, place: \"Nepal\"},\n    {name: \"Mount Fuji\", height: 3776, place: \"Japan\"},\n    {name: \"Vaalserberg\", height: 323, place: \"Netherlands\"},\n    {name: \"Denali\", height: 6168, place: \"United States\"},\n    {name: \"Popocatepetl\", height: 5465, place: \"Mexico\"},\n    {name: \"Mont Blanc\", height: 4808, place: \"Italy/France\"}\n  ];\n\n  function buildTable(data) {\n    let table = document.createElement(\"table\");\n  \n    let fields = Object.keys(data[0]);\n    let headRow = document.createElement(\"tr\");\n    fields.forEach(function(field) {\n      let headCell = document.createElement(\"th\");\n      headCell.appendChild(document.createTextNode(field));\n      headRow.appendChild(headCell);\n    });\n    table.appendChild(headRow);\n\n    data.forEach(function(object) {\n      let row = document.createElement(\"tr\");\n      fields.forEach(function(field) {\n        let cell = document.createElement(\"td\");\n        cell.appendChild(document.createTextNode(object[field]));\n        if (typeof object[field] == \"number\") {\n          cell.style.textAlign = \"right\";\n        }\n        row.appendChild(cell);\n      });\n      table.appendChild(row);\n    });\n\n    return table;\n  }\n\n  document.querySelector(\"#mountains\")\n    .appendChild(buildTable(MOUNTAINS));\n</script>"
+        "solution": "<!doctype html>\n\n<h1>Mountains</h1>\n\n<div id=\"mountains\"></div>\n\n<script>\n  const MOUNTAINS = [\n    {name: \"Kilimanjaro\", height: 5895, place: \"Tanzania\"},\n    {name: \"Everest\", height: 8848, place: \"Nepal\"},\n    {name: \"Mount Fuji\", height: 3776, place: \"Japan\"},\n    {name: \"Vaalserberg\", height: 323, place: \"Netherlands\"},\n    {name: \"Denali\", height: 6168, place: \"United States\"},\n    {name: \"Popocatepetl\", height: 5465, place: \"Mexico\"},\n    {name: \"Mont Blanc\", height: 4808, place: \"Italy/France\"}\n  ];\n\n  function buildTable(data) {\n    let table = document.createElement(\"table\");\n  \n    let fields = Object.keys(data[0]);\n    let headRow = document.createElement(\"tr\");\n    fields.forEach(function(field) {\n      let headCell = document.createElement(\"th\");\n      headCell.appendChild(document.createTextNode(field));\n      headRow.appendChild(headCell);\n    });\n    table.appendChild(headRow);\n\n    data.forEach(function(object) {\n      let row = document.createElement(\"tr\");\n      fields.forEach(function(field) {\n        let cell = document.createElement(\"td\");\n        cell.appendChild(document.createTextNode(object[field]));\n        if (typeof object[field] == \"number\") {\n          cell.style.textAlign = \"right\";\n        }\n        row.appendChild(cell);\n      });\n      table.appendChild(row);\n    });\n\n    return table;\n  }\n\n  document.querySelector(\"#mountains\")\n    .appendChild(buildTable(MOUNTAINS));\n</script>"
       },
       {
         "name": "Elementos por nombre de etiqueta",
         "file": "code/solutions/14_2_elements_by_tag_name.html",
         "number": 2,
         "type": "html",
-        "code": "<!doctype html>\n\n<h1>Heading with a <span>span</span> element.</h1>\n<p>A paragraph with <span>one</span>, <span>two</span>\n  spans.</p>\n\n<script>\n  function byTagName(node, tagName) {\n    // Your code here.\n  }\n\n  console.log(byTagName(document.body, \"h1\").length);\n  // → 1\n  console.log(byTagName(document.body, \"span\").length);\n  // → 3\n  let para = document.querySelector(\"p\");\n  console.log(byTagName(para, \"span\").length);\n  // → 2\n</script>",
-        "solution": "<!doctype html>\n\n<h1>Heading with a <span>span</span> element.</h1>\n<p>A paragraph with <span>one</span>, <span>two</span>\n  spans.</p>\n\n<script>\n  function byTagName(node, tagName) {\n    let found = [];\n    tagName = tagName.toUpperCase();\n\n    function explore(node) {\n      for (let i = 0; i < node.childNodes.length; i++) {\n        let child = node.childNodes[i];\n        if (child.nodeType == document.ELEMENT_NODE) {\n          if (child.nodeName == tagName) found.push(child);\n          explore(child);\n        }\n      }\n    }\n\n    explore(node);\n    return found;\n  }\n\n  console.log(byTagName(document.body, \"h1\").length);\n  // → 1\n  console.log(byTagName(document.body, \"span\").length);\n  // → 3\n  let para = document.querySelector(\"p\");\n  console.log(byTagName(para, \"span\").length);\n  // → 2\n</script>"
+        "code": "<!doctype html>\n\n<h1>Un título con un elemento <span>span</span>.</h1>\n<p>Un párrafo con <span>uno</span> y <span>dos</span>.</p>\n\n<script>\n  function byTagName(node, tagName) {\n    // Sustituye el array vacío por los elementos que encuentres.\n    return [];\n  }\n\n  console.log(byTagName(document.body, \"h1\").length);\n  // → 1\n  console.log(byTagName(document.body, \"span\").length);\n  // → 3\n  let para = document.querySelector(\"p\");\n  console.log(byTagName(para, \"span\").length);\n  // → 2\n</script>",
+        "solution": "<!doctype html>\n\n<h1>Un título con un elemento <span>span</span>.</h1>\n<p>Un párrafo con <span>uno</span> y <span>dos</span>.</p>\n\n<script>\n  function byTagName(node, tagName) {\n    let found = [];\n    tagName = tagName.toUpperCase();\n\n    function explore(node) {\n      for (let i = 0; i < node.childNodes.length; i++) {\n        let child = node.childNodes[i];\n        if (child.nodeType == document.ELEMENT_NODE) {\n          if (child.nodeName == tagName) found.push(child);\n          explore(child);\n        }\n      }\n    }\n\n    explore(node);\n    return found;\n  }\n\n  console.log(byTagName(document.body, \"h1\").length);\n  // → 1\n  console.log(byTagName(document.body, \"span\").length);\n  // → 3\n  let para = document.querySelector(\"p\");\n  console.log(byTagName(para, \"span\").length);\n  // → 2\n</script>"
       },
       {
         "name": "El sombrero del gato",
@@ -447,7 +465,7 @@ var chapterData = [
         "number": 3,
         "type": "html",
         "code": "<!doctype html>\n\n<style>body { min-height: 200px }</style>\n<img src=\"img/cat.png\" id=\"cat\" style=\"position: absolute\">\n<img src=\"img/hat.png\" id=\"hat\" style=\"position: absolute\">\n\n<script>\n  let cat = document.querySelector(\"#cat\");\n  let hat = document.querySelector(\"#hat\");\n\n  let angle = 0;\n  let lastTime = null;\n  function animate(time) {\n    if (lastTime != null) angle += (time - lastTime) * 0.001;\n    lastTime = time;\n    cat.style.top = (Math.sin(angle) * 40 + 40) + \"px\";\n    cat.style.left = (Math.cos(angle) * 200 + 230) + \"px\";\n\n    // Your extensions here.\n\n    requestAnimationFrame(animate);\n  }\n  requestAnimationFrame(animate);\n</script>",
-        "solution": "<!doctype html>\n\n<meta charset=\"utf8\">\n\n<base href=\"https://eloquentjavascript.net/\">\n\n<style>body { min-height: 200px }</style>\n<img src=\"img/cat.png\" id=\"cat\" style=\"position: absolute\">\n<img src=\"img/hat.png\" id=\"hat\" style=\"position: absolute\">\n\n<script>\n  let cat = document.querySelector(\"#cat\");\n  let hat = document.querySelector(\"#hat\");\n\n  let angle = 0;\n  let lastTime = null;\n  function animate(time) {\n    if (lastTime != null) angle += (time - lastTime) * 0.001;\n    lastTime = time;\n    cat.style.top = (Math.sin(angle) * 40 + 40) + \"px\";\n    cat.style.left = (Math.cos(angle) * 200 + 230) + \"px\";\n    hat.style.top = (Math.sin(angle + Math.PI) * 40 + 40) + \"px\";\n    hat.style.left = (Math.cos(angle + Math.PI) * 200 + 230) + \"px\";\n\n    requestAnimationFrame(animate);\n  }\n  requestAnimationFrame(animate);\n</script>"
+        "solution": "<!doctype html>\n\n<style>body { min-height: 200px }</style>\n<img src=\"img/cat.png\" id=\"cat\" style=\"position: absolute\">\n<img src=\"img/hat.png\" id=\"hat\" style=\"position: absolute\">\n\n<script>\n  let cat = document.querySelector(\"#cat\");\n  let hat = document.querySelector(\"#hat\");\n\n  let angle = 0;\n  let lastTime = null;\n  function animate(time) {\n    if (lastTime != null) angle += (time - lastTime) * 0.001;\n    lastTime = time;\n    cat.style.top = (Math.sin(angle) * 40 + 40) + \"px\";\n    cat.style.left = (Math.cos(angle) * 200 + 230) + \"px\";\n    hat.style.top = (Math.sin(angle + Math.PI) * 40 + 40) + \"px\";\n    hat.style.left = (Math.cos(angle + Math.PI) * 200 + 230) + \"px\";\n\n    requestAnimationFrame(animate);\n  }\n  requestAnimationFrame(animate);\n</script>"
       }
     ],
     "include": null
@@ -471,7 +489,7 @@ var chapterData = [
         "file": "code/solutions/15_2_mouse_trail.html",
         "number": 2,
         "type": "html",
-        "code": "<!doctype html>\n\n<style>\n  .trail { /* nombre de clase para los elementos de la estela */\n    position: absolute;\n    height: 6px; width: 6px;\n    border-radius: 3px;\n    background: teal;\n  }\n  body {\n    height: 300px;\n  }\n</style>\n",
+        "code": "<!doctype html>\n\n<style>\n  .trail { /* nombre de clase para los elementos de la estela */\n    position: absolute;\n    height: 6px; width: 6px;\n    border-radius: 3px;\n    background: teal;\n  }\n  body {\n    height: 300px;\n  }\n</style>\n\n<script>\n  // Tu código aquí.\n</script>",
         "solution": "<!doctype html>\n\n<style>\n  .trail { /* className for the trail elements */\n    position: absolute;\n    height: 6px; width: 6px;\n    border-radius: 3px;\n    background: teal;\n  }\n  body {\n    height: 300px;\n  }\n</style>\n\n<body>\n<script>\n  let dots = [];\n  for (let i = 0; i < 12; i++) {\n    let node = document.createElement(\"div\");\n    node.className = \"trail\";\n    document.body.appendChild(node);\n    dots.push(node);\n  }\n  let currentDot = 0;\n  \n  window.addEventListener(\"mousemove\", event => {\n    let dot = dots[currentDot];\n    dot.style.left = (event.pageX - 3) + \"px\";\n    dot.style.top = (event.pageY - 3) + \"px\";\n    currentDot = (currentDot + 1) % dots.length;\n  });\n</script>\n</body>"
       },
       {
@@ -489,34 +507,41 @@ var chapterData = [
     "number": 16,
     "id": "16_game",
     "title": "Proyecto: Un juego de plataformas",
-    "start_code": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n  <script>\n    runGame(GAME_LEVELS, DOMDisplay);\n  </script>\n</body>\n",
+    "start_code": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n  <script>\n    runGame(GAME_LEVELS, DOMDisplay);\n  </script>\n</body>\n",
     "exercises": [
       {
         "name": "Juego terminado",
         "file": "code/solutions/16_1_game_over.html",
         "number": 1,
         "type": "html",
-        "code": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // La antigua función runGame. Modifícala...\n  async function runGame(plans, Display) {\n    for (let level = 0; level < plans.length;) {\n      let status = await runLevel(new Level(plans[level]),\n                                  Display);\n      if (status == \"ganado\") level++;\n    }\n    console.log(\"¡Has ganado!\");\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>",
-        "solution": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // The old runGame function. Modify it...\n  async function runGame(plans, Display) {\n    let lives = 3;\n    for (let level = 0; level < plans.length && lives > 0;) {\n      console.log(`Level ${level + 1}, lives: ${lives}`);\n      let status = await runLevel(new Level(plans[level]),\n                                  Display);\n      if (status == \"won\") level++;\n      else lives--;\n    }\n    if (lives > 0) {\n      console.log(\"You've won!\");\n    } else {\n      console.log(\"Game over\");\n    }\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>"
+        "code": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // La antigua función runGame. Modifícala...\n  async function runGame(plans, Display) {\n    for (let level = 0; level < plans.length;) {\n      let status = await runLevel(new Level(plans[level]),\n                                  Display);\n      if (status == \"won\") level++;\n    }\n    console.log(\"¡Has ganado!\");\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>",
+        "solution": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // The old runGame function. Modify it...\n  async function runGame(plans, Display) {\n    let lives = 3;\n    for (let level = 0; level < plans.length && lives > 0;) {\n      console.log(`Level ${level + 1}, lives: ${lives}`);\n      let status = await runLevel(new Level(plans[level]),\n                                  Display);\n      if (status == \"won\") level++;\n      else lives--;\n    }\n    if (lives > 0) {\n      console.log(\"You've won!\");\n    } else {\n      console.log(\"Game over\");\n    }\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>"
       },
       {
         "name": "Pausar el juego",
         "file": "code/solutions/16_2_pausing_the_game.html",
         "number": 2,
         "type": "html",
-        "code": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // La antigua función runLevel. Modifica esto...\n  function runLevel(level, Display) {\n    let display = new Display(document.body, level);\n    let state = State.start(level);\n    let ending = 1;\n    return new Promise(resolve => {\n      runAnimation(time => {\n        state = state.update(time, arrowKeys);\n        display.syncState(state);\n        if (state.status == \"playing\") {\n          return true;\n        } else if (ending > 0) {\n          ending -= time;\n          return true;\n        } else {\n          display.clear();\n          resolve(state.status);\n          return false;\n        }\n      });\n    });\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>",
-        "solution": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // To know when to stop and restart the animation, a level that is\n  // being displayed may be in three `running` states:\n  //\n  // * \"yes\":     Running normally.\n  // * \"no\":      Paused, animation isn't running\n  // * \"pausing\": Must pause, but animation is still running\n  //\n  // The key handler, when it notices escape being pressed, will do a\n  // different thing depending on the current state. When running is\n  // \"yes\" or \"pausing\", it will switch to the other of those two\n  // states. When it is \"no\", it will restart the animation and switch\n  // the state to \"yes\".\n  //\n  // The animation function, when state is \"pausing\", will set the state\n  // to \"no\" and return false to stop the animation.\n\n  function runLevel(level, Display) {\n    let display = new Display(document.body, level);\n    let state = State.start(level);\n    let ending = 1;\n    let running = \"yes\";\n\n    return new Promise(resolve => {\n      function escHandler(event) {\n        if (event.key != \"Escape\") return;\n        event.preventDefault();\n        if (running == \"no\") {\n          running = \"yes\";\n          runAnimation(frame);\n        } else if (running == \"yes\") {\n          running = \"pausing\";\n        } else {\n          running = \"yes\";\n        }\n      }\n      window.addEventListener(\"keydown\", escHandler);\n      let arrowKeys = trackKeys([\"ArrowLeft\", \"ArrowRight\", \"ArrowUp\"]);\n\n      function frame(time) {\n        if (running == \"pausing\") {\n          running = \"no\";\n          return false;\n        }\n\n        state = state.update(time, arrowKeys);\n        display.syncState(state);\n        if (state.status == \"playing\") {\n          return true;\n        } else if (ending > 0) {\n          ending -= time;\n          return true;\n        } else {\n          display.clear();\n          window.removeEventListener(\"keydown\", escHandler);\n          arrowKeys.unregister();\n          resolve(state.status);\n          return false;\n        }\n      }\n      runAnimation(frame);\n    });\n  }\n\n  function trackKeys(keys) {\n    let down = Object.create(null);\n    function track(event) {\n      if (keys.includes(event.key)) {\n        down[event.key] = event.type == \"keydown\";\n        event.preventDefault();\n      }\n    }\n    window.addEventListener(\"keydown\", track);\n    window.addEventListener(\"keyup\", track);\n    down.unregister = () => {\n      window.removeEventListener(\"keydown\", track);\n      window.removeEventListener(\"keyup\", track);\n    };\n    return down;\n  }\n\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>"
+        "code": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // La antigua función runLevel. Modifica esto...\n  function runLevel(level, Display) {\n    let display = new Display(document.body, level);\n    let state = State.start(level);\n    let ending = 1;\n    return new Promise(resolve => {\n      runAnimation(time => {\n        state = state.update(time, arrowKeys);\n        display.syncState(state);\n        if (state.status == \"playing\") {\n          return true;\n        } else if (ending > 0) {\n          ending -= time;\n          return true;\n        } else {\n          display.clear();\n          resolve(state.status);\n          return false;\n        }\n      });\n    });\n  }\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>",
+        "solution": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<body>\n<script>\n  // To know when to stop and restart the animation, a level that is\n  // being displayed may be in three `running` states:\n  //\n  // * \"yes\":     Running normally.\n  // * \"no\":      Paused, animation isn't running\n  // * \"pausing\": Must pause, but animation is still running\n  //\n  // The key handler, when it notices escape being pressed, will do a\n  // different thing depending on the current state. When running is\n  // \"yes\" or \"pausing\", it will switch to the other of those two\n  // states. When it is \"no\", it will restart the animation and switch\n  // the state to \"yes\".\n  //\n  // The animation function, when state is \"pausing\", will set the state\n  // to \"no\" and return false to stop the animation.\n\n  function runLevel(level, Display) {\n    let display = new Display(document.body, level);\n    let state = State.start(level);\n    let ending = 1;\n    let running = \"yes\";\n\n    return new Promise(resolve => {\n      function escHandler(event) {\n        if (event.key != \"Escape\") return;\n        event.preventDefault();\n        if (running == \"no\") {\n          running = \"yes\";\n          runAnimation(frame);\n        } else if (running == \"yes\") {\n          running = \"pausing\";\n        } else {\n          running = \"yes\";\n        }\n      }\n      window.addEventListener(\"keydown\", escHandler);\n      let arrowKeys = trackKeys([\"ArrowLeft\", \"ArrowRight\", \"ArrowUp\"]);\n\n      function frame(time) {\n        if (running == \"pausing\") {\n          running = \"no\";\n          return false;\n        }\n\n        state = state.update(time, arrowKeys);\n        display.syncState(state);\n        if (state.status == \"playing\") {\n          return true;\n        } else if (ending > 0) {\n          ending -= time;\n          return true;\n        } else {\n          display.clear();\n          window.removeEventListener(\"keydown\", escHandler);\n          arrowKeys.unregister();\n          resolve(state.status);\n          return false;\n        }\n      }\n      runAnimation(frame);\n    });\n  }\n\n  function trackKeys(keys) {\n    let down = Object.create(null);\n    function track(event) {\n      if (keys.includes(event.key)) {\n        down[event.key] = event.type == \"keydown\";\n        event.preventDefault();\n      }\n    }\n    window.addEventListener(\"keydown\", track);\n    window.addEventListener(\"keyup\", track);\n    down.unregister = () => {\n      window.removeEventListener(\"keydown\", track);\n      window.removeEventListener(\"keyup\", track);\n    };\n    return down;\n  }\n\n  runGame(GAME_LEVELS, DOMDisplay);\n</script>\n</body>"
       },
       {
         "name": "Un monstruo",
         "file": "code/solutions/16_3_a_monster.html",
         "number": 3,
         "type": "html",
-        "code": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n<style>.monster { background: purple }</style>\n\n<body>\n  <script>\n    // Completa los métodos constructor, update y collide\n    class Monster {\n      constructor(pos, /* ... */) {}\n\n      get type() { return \"monster\"; }\n\n      static create(pos) {\n        return new Monster(pos.plus(new Vec(0, -1)));\n      }\n\n      update(time, state) {}\n\n      collide(state) {}\n    }\n\n    Monster.prototype.size = new Vec(1.2, 2);\n\n    levelChars[\"M\"] = Monster;\n\n    runLevel(new Level(`\n..................................\n.################################.\n.#..............................#.\n.#..............................#.\n.#..............................#.\n.#...........................o..#.\n.#..@...........................#.\n.##########..............########.\n..........#..o..o..o..o..#........\n..........#...........M..#........\n..........################........\n..................................\n`), DOMDisplay);\n  </script>\n</body>",
-        "solution": "<!doctype html>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<style>\n  .monster { background: purple }\n</style>\n\n<body>\n  <script>\n    const monsterSpeed = 4;\n\n    class Monster {\n      constructor(pos) { this.pos = pos; }\n\n      get type() { return \"monster\"; }\n\n      static create(pos) { return new Monster(pos.plus(new Vec(0, -1))); }\n\n      update(time, state) {\n        let player = state.player;\n        let speed = (player.pos.x < this.pos.x ? -1 : 1) * time * monsterSpeed;\n        let newPos = new Vec(this.pos.x + speed, this.pos.y);\n        if (state.level.touches(newPos, this.size, \"wall\")) return this;\n        else return new Monster(newPos);\n      }\n\n      collide(state) {\n        let player = state.player;\n        if (player.pos.y + player.size.y < this.pos.y + 0.5) {\n          let filtered = state.actors.filter(a => a != this);\n          return new State(state.level, filtered, state.status);\n        } else {\n          return new State(state.level, state.actors, \"lost\");\n        }\n      }\n    }\n\n    Monster.prototype.size = new Vec(1.2, 2);\n\n    levelChars[\"M\"] = Monster;\n\n    runLevel(new Level(`\n..................................\n.################################.\n.#..............................#.\n.#..............................#.\n.#..............................#.\n.#...........................o..#.\n.#..@...........................#.\n.##########..............########.\n..........#..o..o..o..o..#........\n..........#...........M..#........\n..........################........\n..................................\n`), DOMDisplay);\n  </script>\n</body>"
+        "code": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n<style>.monster { background: purple }</style>\n\n<body>\n  <script>\n    // El monstruo empieza inmóvil y deja pasar al jugador.\n    // Completa el constructor, update y collide.\n    class Monster {\n      constructor(pos) { this.pos = pos; }\n\n      get type() { return \"monster\"; }\n\n      static create(pos) {\n        return new Monster(pos.plus(new Vec(0, -1)));\n      }\n\n      update(time, state) { return this; }\n\n      collide(state) { return state; }\n    }\n\n    Monster.prototype.size = new Vec(1.2, 2);\n\n    levelChars[\"M\"] = Monster;\n\n    runLevel(new Level(`\n..................................\n.################################.\n.#..............................#.\n.#..............................#.\n.#..............................#.\n.#...........................o..#.\n.#..@...........................#.\n.##########..............########.\n..........#..o..o..o..o..#........\n..........#...........M..#........\n..........################........\n..................................\n`), DOMDisplay);\n  </script>\n</body>",
+        "solution": "<!doctype html>\n<script src=\"code/chapter/16_game.js\"></script>\n<script src=\"code/levels.js\"></script>\n<script src=\"code/stop_keys.js\"></script>\n\n<link rel=\"stylesheet\" href=\"css/game.css\">\n\n<style>\n  .monster { background: purple }\n</style>\n\n<body>\n  <script>\n    const monsterSpeed = 4;\n\n    class Monster {\n      constructor(pos) { this.pos = pos; }\n\n      get type() { return \"monster\"; }\n\n      static create(pos) { return new Monster(pos.plus(new Vec(0, -1))); }\n\n      update(time, state) {\n        let player = state.player;\n        let speed = (player.pos.x < this.pos.x ? -1 : 1) * time * monsterSpeed;\n        let newPos = new Vec(this.pos.x + speed, this.pos.y);\n        if (state.level.touches(newPos, this.size, \"wall\")) return this;\n        else return new Monster(newPos);\n      }\n\n      collide(state) {\n        let player = state.player;\n        if (player.pos.y + player.size.y < this.pos.y + 0.5) {\n          let filtered = state.actors.filter(a => a != this);\n          return new State(state.level, filtered, state.status);\n        } else {\n          return new State(state.level, state.actors, \"lost\");\n        }\n      }\n    }\n\n    Monster.prototype.size = new Vec(1.2, 2);\n\n    levelChars[\"M\"] = Monster;\n\n    runLevel(new Level(`\n..................................\n.################################.\n.#..............................#.\n.#..............................#.\n.#..............................#.\n.#...........................o..#.\n.#..@...........................#.\n.##########..............########.\n..........#..o..o..o..o..#........\n..........#...........M..#........\n..........################........\n..................................\n`), DOMDisplay);\n  </script>\n</body>"
       }
     ],
-    "include": null
+    "include": [
+      "code/chapter/16_game.js",
+      "code/levels.js",
+      "code/stop_keys.js"
+    ],
+    "links": [
+      "code/chapter/16_game.zip"
+    ]
   },
   {
     "number": 17,
@@ -554,6 +579,9 @@ var chapterData = [
       "code/levels.js",
       "code/stop_keys.js",
       "code/chapter/17_canvas.js"
+    ],
+    "links": [
+      "code/chapter/17_canvas.zip"
     ]
   },
   {
@@ -601,7 +629,7 @@ var chapterData = [
         "number": 1,
         "type": "html",
         "code": "<!doctype html>\n<script src=\"code/chapter/19_paint.js\"></script>\n\n<div></div>\n<script>\n  // La clase PixelEditor original. Extiende el constructor.\n  class PixelEditor {\n    constructor(state, config) {\n      let {tools, controls, dispatch} = config;\n      this.state = state;\n\n      this.canvas = new PictureCanvas(state.picture, pos => {\n        let tool = tools[this.state.tool];\n        let onMove = tool(pos, this.state, dispatch);\n        if (onMove) {\n          return pos => onMove(pos, this.state, dispatch);\n        }\n      });\n      this.controls = controls.map(\n        Control => new Control(state, config));\n      this.dom = elt(\"div\", {}, this.canvas.dom, elt(\"br\"),\n                     ...this.controls.reduce(\n                       (a, c) => a.concat(\" \", c.dom), []));\n    }\n    syncState(state) {\n      this.state = state;\n      this.canvas.syncState(state.picture);\n      for (let ctrl of this.controls) ctrl.syncState(state);\n    }\n  }\n\n  document.querySelector(\"div\")\n    .appendChild(startPixelEditor({}));\n</script>",
-        "solution": "<!doctype html>\n<script src=\"code/chapter/19_paint.js\"></script>\n\n<div></div>\n<script>\n  class PixelEditor {\n    constructor(state, config) {\n      let {tools, controls, dispatch} = config;\n      this.state = state;\n\n      this.canvas = new PictureCanvas(state.picture, pos => {\n        let tool = tools[this.state.tool];\n        let onMove = tool(pos, this.state, dispatch);\n        if (onMove) {\n          return pos => onMove(pos, this.state, dispatch);\n        }\n      });\n      this.controls = controls.map(\n        Control => new Control(state, config));\n      this.dom = elt(\"div\", {\n        tabIndex: 0,\n        onkeydown: event => this.keyDown(event, config)\n      }, this.canvas.dom, elt(\"br\"),\n         ...this.controls.reduce(\n           (a, c) => a.concat(\" \", c.dom), []));\n    }\n    keyDown(event, config) {\n      if (event.key == \"z\" && (event.ctrlKey || event.metaKey)) {\n        event.preventDefault();\n        config.dispatch({undo: true});\n      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {\n        for (let tool of Object.keys(config.tools)) {\n          if (tool[0] == event.key) {\n            event.preventDefault();\n            config.dispatch({tool});\n            return;\n          }\n        }\n      }\n    }\n    syncState(state) {\n      this.state = state;\n      this.canvas.syncState(state.picture);\n      for (let ctrl of this.controls) ctrl.syncState(state);\n    }\n  }\n\n  document.querySelector(\"div\")\n    .appendChild(startPixelEditor({}));\n</script>"
+        "solution": "<!doctype html>\n<script src=\"code/chapter/19_paint.js\"></script>\n\n<div></div>\n<script>\n  var PixelEditor = class PixelEditor {\n    constructor(state, config) {\n      let {tools, controls, dispatch} = config;\n      this.state = state;\n\n      this.canvas = new PictureCanvas(state.picture, pos => {\n        let tool = tools[this.state.tool];\n        let onMove = tool(pos, this.state, dispatch);\n        if (onMove) {\n          return pos => onMove(pos, this.state, dispatch);\n        }\n      });\n      this.controls = controls.map(\n        Control => new Control(state, config));\n      this.dom = elt(\"div\", {\n        tabIndex: 0,\n        onkeydown: event => this.keyDown(event, config)\n      }, this.canvas.dom, elt(\"br\"),\n         ...this.controls.reduce(\n           (a, c) => a.concat(\" \", c.dom), []));\n    }\n    keyDown(event, config) {\n      if (event.key == \"z\" && (event.ctrlKey || event.metaKey)) {\n        event.preventDefault();\n        config.dispatch({undo: true});\n      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {\n        for (let tool of Object.keys(config.tools)) {\n          if (tool[0] == event.key) {\n            event.preventDefault();\n            config.dispatch({tool});\n            return;\n          }\n        }\n      }\n    }\n    syncState(state) {\n      this.state = state;\n      this.canvas.syncState(state.picture);\n      for (let ctrl of this.controls) ctrl.syncState(state);\n    }\n  }\n\n  document.querySelector(\"div\")\n    .appendChild(startPixelEditor({}));\n</script>"
       },
       {
         "name": "Dibujando eficientemente",
@@ -630,6 +658,9 @@ var chapterData = [
     ],
     "include": [
       "code/chapter/19_paint.js"
+    ],
+    "links": [
+      "code/chapter/19_paint.zip"
     ]
   },
   {
@@ -639,28 +670,28 @@ var chapterData = [
     "start_code": "",
     "exercises": [
       {
-        "name": "Search tool",
+        "name": "Herramienta de búsqueda",
         "file": "code/solutions/20_1_search_tool.mjs",
         "number": 1,
         "type": "js",
-        "code": "// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n",
+        "code": "// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n",
         "solution": "import {statSync, readdirSync, readFileSync} from \"node:fs\";\n\nlet searchTerm = new RegExp(process.argv[2]);\n\nfor (let arg of process.argv.slice(3)) {\n  search(arg);\n}\n\nfunction search(file) {\n  let stats = statSync(file);\n  if (stats.isDirectory()) {\n    for (let f of readdirSync(file)) {\n      search(file + \"/\" + f);\n    }\n  } else if (searchTerm.test(readFileSync(file, \"utf8\"))) {\n    console.log(file);\n  }\n}\n"
       },
       {
-        "name": "Directory creation",
+        "name": "Creación de directorios",
         "file": "code/solutions/20_2_directory_creation.mjs",
         "number": 2,
         "type": "js",
-        "code": "// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n",
-        "solution": "// This code won't work on its own, but is also included in the\n// code/file_server.js file, which defines the whole system.\n\nimport {mkdir} from \"node:fs/promises\";\n\nmethods.MKCOL = async function(request) {\n  let path = urlPath(request.url);\n  let stats;\n  try {\n    stats = await stat(path);\n  } catch (error) {\n    if (error.code != \"ENOENT\") throw error;\n    await mkdir(path);\n    return {status: 204};\n  }\n  if (stats.isDirectory()) return {status: 204};\n  else return {status: 400, body: \"Not a directory\"};\n};\n"
+        "code": "// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n",
+        "solution": "// This code won't work on its own, but is also included in the\n// code/file_server.mjs file, which defines the whole system.\n\nimport {mkdir} from \"node:fs/promises\";\n\nmethods.MKCOL = async function(request) {\n  let path = await urlPath(request.url);\n  let stats;\n  try {\n    stats = await stat(path);\n  } catch (error) {\n    if (error.code != \"ENOENT\") throw error;\n    await mkdir(path);\n    return {status: 204};\n  }\n  if (stats.isDirectory()) return {status: 204};\n  else return {status: 400, body: \"Not a directory\"};\n};\n"
       },
       {
-        "name": "A public space on the web",
+        "name": "Un espacio público en la web",
         "file": "code/solutions/20_3_a_public_space_on_the_web.zip",
         "number": 3,
         "type": "js",
-        "code": "// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n",
-        "solution": "// This solutions consists of multiple files. Download it\n// though the link below.\n"
+        "code": "// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n",
+        "solution": "// Descarga el archivo ZIP para ver todos los archivos de esta solución.\n"
       }
     ],
     "include": null,
@@ -675,19 +706,19 @@ var chapterData = [
     "start_code": "",
     "exercises": [
       {
-        "name": "Disk persistence",
+        "name": "Persistencia en disco",
         "file": "code/solutions/21_1_disk_persistence.mjs",
         "number": 1,
         "type": "js",
-        "code": "// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n",
+        "code": "// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n",
         "solution": "// This isn't a stand-alone file, only a redefinition of a few\n// fragments from skillsharing/skillsharing_server.js\n\nimport {readFileSync, writeFile} from \"node:fs\";\n\nconst fileName = \"./talks.json\";\n\nSkillShareServer.prototype.updated = function() {\n  this.version++;\n  let response = this.talkResponse();\n  this.waiting.forEach(resolve => resolve(response));\n  this.waiting = [];\n\n  writeFile(fileName, JSON.stringify(this.talks), e => {\n    if (e) throw e;\n  });\n};\n\nfunction loadTalks() {\n  try {\n    return JSON.parse(readFileSync(fileName, \"utf8\"));\n  } catch (e) {\n    return {};\n  }\n}\n\n// The line that starts the server must be changed to\nnew SkillShareServer(loadTalks()).start(8000);\n"
       },
       {
-        "name": "Comment field resets",
+        "name": "Restablecimiento del campo de comentarios",
         "file": "code/solutions/21_2_comment_field_resets.mjs",
         "number": 2,
         "type": "js",
-        "code": "// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n",
+        "code": "// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n",
         "solution": "// This isn't a stand-alone file, only a redefinition of the main\n// component from skillsharing/public/skillsharing_client.js\n\nclass Talk {\n  constructor(talk, dispatch) {\n    this.comments = elt(\"div\");\n    this.dom = elt(\n      \"section\", {className: \"talk\"},\n      elt(\"h2\", null, talk.title, \" \", elt(\"button\", {\n        type: \"button\",\n        onclick: () => dispatch({type: \"deleteTalk\",\n                                 talk: talk.title})\n      }, \"Delete\")),\n      elt(\"div\", null, \"by \",\n          elt(\"strong\", null, talk.presenter)),\n      elt(\"p\", null, talk.summary),\n      this.comments,\n      elt(\"form\", {\n        onsubmit(event) {\n          event.preventDefault();\n          let form = event.target;\n          dispatch({type: \"newComment\",\n                    talk: talk.title,\n                    message: form.elements.comment.value});\n          form.reset();\n        }\n      }, elt(\"input\", {type: \"text\", name: \"comment\"}), \" \",\n          elt(\"button\", {type: \"submit\"}, \"Add comment\")));\n    this.syncState(talk);\n  }\n\n  syncState(talk) {\n    this.talk = talk;\n    this.comments.textContent = \"\";\n    for (let comment of talk.comments) {\n      this.comments.appendChild(renderComment(comment));\n    }\n  }\n}\n\nclass SkillShareApp {\n  constructor(state, dispatch) {\n    this.dispatch = dispatch;\n    this.talkDOM = elt(\"div\", {className: \"talks\"});\n    this.talkMap = Object.create(null);\n    this.dom = elt(\"div\", null,\n                   renderUserField(state.user, dispatch),\n                   this.talkDOM,\n                   renderTalkForm(dispatch));\n    this.syncState(state);\n  }\n\n  syncState(state) {\n    if (state.talks == this.talks) return;\n    this.talks = state.talks;\n\n    for (let talk of state.talks) {\n      let found = this.talkMap[talk.title];\n      if (found && found.talk.presenter == talk.presenter &&\n          found.talk.summary == talk.summary) {\n        found.syncState(talk);\n      } else {\n        if (found) found.dom.remove();\n        found = new Talk(talk, this.dispatch);\n        this.talkMap[talk.title] = found;\n        this.talkDOM.appendChild(found.dom);\n      }\n    }\n    for (let title of Object.keys(this.talkMap)) {\n      if (!state.talks.some(talk => talk.title == title)) {\n        this.talkMap[title].dom.remove();\n        delete this.talkMap[title];\n      }\n    }\n  }\n}\n"
       }
     ],
@@ -697,16 +728,16 @@ var chapterData = [
     ]
   },
   {
-    "title": "JavaScript and Performance",
+    "title": "JavaScript y rendimiento",
     "number": 22,
-    "start_code": "<!-- This chapter exists in the paper book, not in the online version -->\n\n<script>\n  runLayout(forceDirected_simple, gridGraph(12));\n</script>\n",
+    "start_code": "<!-- Capítulo exclusivo de la edición impresa en inglés -->\n\n<script>\n  runLayout(forceDirected_simple, gridGraph(12));\n</script>\n",
     "include": [
       "code/draw_layout.js",
       "code/chapter/22_fast.js"
     ],
     "exercises": [
       {
-        "name": "Prime numbers",
+        "name": "Números primos",
         "file": "code/solutions/22_1_prime_numbers.js",
         "number": 1,
         "type": "js",
@@ -714,7 +745,7 @@ var chapterData = [
         "solution": "function* primes() {\n  for (let n = 2;; n++) {\n    let skip = false;\n    for (let d = 2; d < n; d++) {\n      if (n % d == 0) {\n        skip = true;\n        break;\n      }\n    }\n    if (!skip) yield n;\n  }\n}\n\nfunction measurePrimes() {\n  let iter = primes(), t0 = Date.now();\n  for (let i = 0; i < 10000; i++) {\n    iter.next();\n  }\n  console.log(`Took ${Date.now() - t0}ms`);\n}\n\nmeasurePrimes();\n"
       },
       {
-        "name": "Faster prime numbers",
+        "name": "Números primos más rápidos",
         "file": "code/solutions/22_2_faster_prime_numbers.js",
         "number": 2,
         "type": "js",
@@ -722,7 +753,7 @@ var chapterData = [
         "solution": "function* primes() {\n  let found = [];\n  for (let n = 2;; n++) {\n    let skip = false, root = Math.sqrt(n);\n    for (let prev of found) {\n      if (prev > root) {\n        break;\n      } else if (n % prev == 0) {\n        skip = true;\n        break;\n      }\n    }\n    if (!skip) {\n      found.push(n);\n      yield n;\n    }\n  }\n}\n\nfunction measurePrimes() {\n  let iter = primes(), t0 = Date.now();\n  for (let i = 0; i < 10000; i++) {\n    iter.next();\n  }\n  console.log(`Took ${Date.now() - t0}ms`);\n}\n\nmeasurePrimes();\n"
       },
       {
-        "name": "Pathfinding [3rd ed]",
+        "name": "Búsqueda de caminos [3.ª ed.]",
         "file": "code/solutions/22_1_pathfinding.js",
         "number": "1[3]",
         "type": "js",
@@ -731,7 +762,7 @@ var chapterData = [
         "goto": "https://eloquentjavascript.net/3rd_edition/code/#22.1"
       },
       {
-        "name": "Timing [3rd ed]",
+        "name": "Medición del tiempo [3.ª ed.]",
         "file": "code/solutions/22_2_timing.js",
         "number": "2[3]",
         "type": "js",
@@ -740,7 +771,7 @@ var chapterData = [
         "goto": "https://eloquentjavascript.net/3rd_edition/code/#22.2"
       },
       {
-        "name": "Optimizing [3rd ed]",
+        "name": "Optimización [3.ª ed.]",
         "file": "code/solutions/22_3_optimizing.js",
         "number": "3[3]",
         "type": "js",

@@ -1,4 +1,5 @@
-import { chapterSeo } from './seo.mjs'
+import { chapterHead, escape, home } from './seo.mjs'
+import { imageSize } from 'image-size'
 import * as PJSON from './pseudo_json.mjs'
 import { transformTokens } from './transform.mjs'
 import markdown from './markdown.mjs'
@@ -23,7 +24,7 @@ for (const arg of process.argv.slice(2)) {
   else file = arg == '-' ? '/dev/stdin' : arg
 }
 if (!file) throw new Error('No input file')
-const chapter = /^\d{2}_([^\.]+)/.exec(file) || [null, 'hints']
+const chapter = /^\d{2}_([^.]+)/.exec(file) || [null, 'hints']
 
 const { tokens, metadata } = transformTokens(markdown.parse(fs.readFileSync(file, 'utf8'), {}), {
   defined: epub ? ['book', 'html'] : ['interactive', 'html'],
@@ -40,11 +41,6 @@ const chapters = fs.readdirSync(dir + '/..')
   .sort()
   .map(file => /^\d{2}_(\w+)\.md$/.exec(file)[1])
 if (epub) chapters.push('hints')
-
-function escapeChar (ch) {
-  return ch == '<' ? '&lt;' : ch == '>' ? '&gt;' : ch == '&' ? '&amp;' : '&quot;'
-}
-function escape (str) { return str.replace(/[<>&"]/g, escapeChar) }
 
 // FIXME http highlighting
 
@@ -71,9 +67,11 @@ function highlight (lang, text) {
 
 function maybeSplitInlineCode (html) {
   if (html.length <= 16) return html
-  return html.replace(/[.\/](?!\/)/g, `$&<wbr${close}>`)
+  return html.replace(/[./](?!\/)/g, `$&<wbr${close}>`)
 }
 
+const sections = []
+let chapterImage
 const seenIDs = Object.create(null)
 function anchor (token) {
   let id = token.hashID
@@ -84,7 +82,9 @@ function anchor (token) {
     }
   }
   seenIDs[id] = true
-  return `<a class="${id.charAt(0)}_ident" id="${id}" href="#${id}" tabindex="-1" role="presentation"></a>`
+  token.anchorID = id
+  const label = epub ? 'role="presentation"' : 'aria-label="Enlace permanente" aria-hidden="true"'
+  return `<a class="${id.charAt(0)}_ident" id="${id}" href="#${id}" tabindex="-1" ${label}></a>`
 }
 
 function attrs (token) {
@@ -97,8 +97,8 @@ const renderer = {
   fence (token) {
     const config = /\S/.test(token.info) ? PJSON.parse(token.info) : {}
     if (config.hidden) return ''
-    const lang = config.lang || 'javascript'; const tab = lang == 'html' || lang == 'javascript' ? ' tabindex="0"' : ''
-    return `\n\n<pre${attrs(token)}${tab} class="snippet" data-language="${lang}" ${config.focus ? ' data-focus="true"' : ''}${config.sandbox ? ` data-sandbox="${config.sandbox}"` : ''}${config.meta ? ` data-meta="${config.meta}"` : ''}>${anchor(token)}${highlight(lang, token.content.trimRight())}</pre>`
+    const lang = config.lang || 'javascript'; const tab = !epub || lang == 'html' || lang == 'javascript' ? ' tabindex="0"' : ''
+    return `\n\n<pre${attrs(token)}${tab} class="snippet" data-language="${escape(lang)}" ${config.focus ? ' data-focus="true"' : ''}${config.sandbox ? ` data-sandbox="${escape(config.sandbox)}"` : ''}${config.meta ? ` data-meta="${escape(config.meta)}"` : ''}>${anchor(token)}${highlight(lang, token.content.trimRight())}</pre>`
   },
 
   hardbreak () { return `<br${close}>` },
@@ -125,7 +125,7 @@ const renderer = {
   list_item_open () { return '\n\n<li>' },
   list_item_close () { return '</li>' },
 
-  table_open () { return '\n\n<table>' },
+  table_open () { return epub ? '\n\n<table>' : '\n\n<table tabindex="0">' },
   table_close () { return '\n\n</table>' },
   tbody_open () { return '' },
   tbody_close () { return '' },
@@ -152,6 +152,7 @@ const renderer = {
 
   link_open (token) {
     const alt = token.attrGet('alt'); let href = token.attrGet('href')
+    if (!epub && href.startsWith(home)) href = '/' + href.slice(home.length).replace(/^[/\\]+/, '')
     const maybeChapter = /^(\w+)(#.*)?$/.exec(href)
     if (maybeChapter && chapters.includes(maybeChapter[1])) {
       let number = ''
@@ -170,7 +171,13 @@ const renderer = {
   meta_figure (token) {
     const { url, alt, chapter } = token.args[0]
     const className = !chapter ? null : 'chapter' + (chapter == 'true' ? '' : ' ' + chapter)
-    return `<figure${attrs(token)}${className ? ` class="${className}"` : ''}><img src="${escape(url)}" alt="${escape(alt)}"${close}></figure>`
+    let size = ""
+    if (!epub) {
+      const { width, height } = imageSize(fs.readFileSync(url))
+      if (chapter) chapterImage = url
+      size = ` width="${width}" height="${height}" ${chapter ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}`
+    }
+    return `<figure${attrs(token)}${className ? ` class="${escape(className)}"` : ''}><img src="${escape(url)}" alt="${escape(alt)}"${size}${close}></figure>`
   },
 
   meta_quote_open () { return '\n\n<blockquote>' },
@@ -192,6 +199,10 @@ function renderArray (tokens) {
     const token = tokens[i]; const f = renderer[token.type]
     if (!f) throw new Error('No render function for ' + token.type)
     result += f(token)
+    if (!epub && token.type === 'heading_open' && token.tag === 'h2') {
+      const title = tokens[i + 1].children.map(child => child.content).join('')
+      sections.push(`<li><a href="#${token.anchorID}">${escape(title)}</a></li>`)
+    }
   }
   return result
 }
@@ -205,11 +216,20 @@ let index
 if (chapter && (index = chapters.indexOf(chapter[1])) > -1) {
   metadata.page = { type: 'chapter', number: index, load_files: metadata.load_files }
   metadata.file = `${pad(index)}_${chapters[index]}`
-  if (!epub) metadata.seo = chapterSeo(index, metadata.file)
+
   if (index > 0) metadata.prev_link = `${pad(index - 1)}_${chapters[index - 1]}`
   if (index < chapters.length - 1) metadata.next_link = `${pad(index + 1)}_${chapters[index + 1]}`
 } else {
   metadata.page = { type: 'hints' }
+}
+
+if (!epub) {
+  const chapterTitle = file => file && fs.readFileSync(file + '.md', 'utf8').match(/^# (.+)$/m)[1]
+  metadata.head = chapterHead(index, metadata.file, metadata.title, chapterImage)
+  metadata.sections = sections.join('\n')
+  metadata.prevTitle = chapterTitle(metadata.prev_link)
+  metadata.nextTitle = chapterTitle(metadata.next_link)
+  metadata.editorLabel = sections.some(section => section.includes('>Ejercicios</a>')) ? 'Ejercicios y soluciones del capítulo' : 'Abrir el editor de código'
 }
 
 const template = mold.bake('chapter', fs.readFileSync(dir + `/${epub ? 'epub_' : ''}chapter.html`, 'utf8'))

@@ -1,4 +1,4 @@
-{{meta {load_files: ["code/chapter/07_robot.js", "code/animatevillage.js"], zip: html}}}
+{{meta {load_files: ["code/chapter/07_robot.js", "code/animatevillage.js"], zip: html, include: ["img/village2x.png", "img/robot_moving2x.gif", "img/robot_idle2x.png", "img/parcel2x.png"]}}}
 # Proyecto: Un Robot
 
 {{quote {author: "Edsger Dijkstra", title: "Las amenazas a la ciencia informática", chapter: true}
@@ -247,7 +247,7 @@ Al robot le lleva muchas vueltas entregar los paquetes porque no está planifica
 
 {{if interactive
 
-Para tener una perspectiva más agradable de la simulación, puedes usar la función `runRobotAnimation` que está disponible en [el entorno de programación de este capítulo](https://eloquentjavascript.net/code/#7). Esto ejecuta la simulación, pero en lugar de mostrar texto, te muestra al robot moviéndose por el mapa del pueblo.
+Para tener una perspectiva más agradable de la simulación, puedes usar la función `runRobotAnimation` que está disponible en [el entorno de programación de este capítulo](https://www.eloquentjavascript.es/code/#7). Esto ejecuta la simulación, pero en lugar de mostrar texto, te muestra al robot moviéndose por el mapa del pueblo.
 
 ```{test: no}
 runRobotAnimation(VillageState.random(), randomRobot);
@@ -305,7 +305,7 @@ Para hacer eso, tiene que poder moverse deliberadamente hacia un paquete dado o 
 
 El problema de encontrar una ruta a través de un ((grafo)) es un _((problema de búsqueda))_ típico. Podemos determinar si una solución dada (una ruta) es una solución válida, pero no podemos calcular directamente la solución como podríamos hacerlo para 2 + 2. En su lugar, debemos seguir creando soluciones potenciales hasta encontrar una que funcione.
 
-El número de rutas posibles a través de un grafo es infinito. Pero al buscar una ruta de _A_ a _B_, solo estamos interesados en aquellas que comienzan en _A_. Además, no nos importan las rutas que visiten el mismo lugar dos veces, esas definitivamente no son las rutas más eficientes en ningún lugar. Así que eso reduce la cantidad de rutas que el buscador de rutas debe considerar.De hecho, estamos mayormente interesados en la ruta _más corta_. Por lo tanto, queremos asegurarnos de buscar rutas cortas antes de mirar las más largas. Un buen enfoque sería "expandir" rutas desde el punto de inicio, explorando cada lugar alcanzable que aún no haya sido visitado, hasta que una ruta llegue al objetivo. De esta manera, solo exploraremos rutas que sean potencialmente interesantes, y sabremos que la primera ruta que encontremos es la ruta más corta (o una de las rutas más cortas, si hay más de una).
+El número de rutas posibles a través de un grafo es infinito. Pero al buscar una ruta de _A_ a _B_, solo estamos interesados en aquellas que comienzan en _A_. Además, no nos importan las rutas que visiten el mismo lugar dos veces, esas definitivamente no son las rutas más eficientes en ningún lugar. Así que eso reduce la cantidad de rutas que el buscador de rutas debe considerar. De hecho, estamos mayormente interesados en la ruta _más corta_. Por lo tanto, queremos asegurarnos de buscar rutas cortas antes de mirar las más largas. Un buen enfoque sería "expandir" rutas desde el punto de inicio, explorando cada lugar alcanzable que aún no haya sido visitado, hasta que una ruta llegue al objetivo. De esta manera, solo exploraremos rutas que sean potencialmente interesantes, y sabremos que la primera ruta que encontremos es la ruta más corta (o una de las rutas más cortas, si hay más de una).
 
 {{index "findRoute function"}}
 

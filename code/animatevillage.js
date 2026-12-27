@@ -13,7 +13,7 @@
     "Casa de Ernie": { x: 50, y: 283 },
     "Granja": { x: 36, y: 118 },
     "Casa de Grete": { x: 35, y: 187 },
-    "Plaza de Mercado": { x: 162, y: 110 },
+    "Plaza del Mercado": { x: 162, y: 110 },
     "Oficina de Correos": { x: 205, y: 57 },
     "Tienda": { x: 137, y: 212 },
     "Ayuntamiento": { x: 202, y: 213 }
@@ -29,7 +29,7 @@
       this.robotState = robotState
       this.turn = 0
 
-      let outer = (window.__sandbox ? window.__sandbox.output.div : document.body), doc = outer.ownerDocument
+      let outer = (document.body), doc = outer.ownerDocument
       this.node = outer.appendChild(doc.createElement("div"))
       this.node.style.cssText = "position: relative; line-height: 0.1; margin-left: 10px"
       this.map = this.node.appendChild(doc.createElement("img"))

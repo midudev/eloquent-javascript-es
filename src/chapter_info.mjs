@@ -1,6 +1,5 @@
-// Fragile, hacky script that finds exercises in chapters, extracts
-// their starting code, and collects it into a big JSON object
-// together with the solution code.
+// Share the chapter titles, exercises and downloads between the static pages
+// and the interactive editor.
 
 import * as PJSON from './pseudo_json.mjs'
 import * as fs from 'fs'
@@ -60,15 +59,14 @@ const TRANSLATIONS_MAP = {
 const output = []; let failed = false
 
 for (const file of fs.readdirSync('.').sort()) {
-  let match = /^((\d+).*).md$/.exec(file)
+  let match = /^((\d\d)_\w+)\.md$/.exec(file)
   const chapNum = match && match[2]
 
   if (!match || chapNum === '22') continue
   const text = fs.readFileSync(file, 'utf8')
 
-  const meta = (/{{meta (.*)}}/.exec(text) || { 1: '{}' })[1]
-  let includes = /\bload_files: (\[.*?\])/.exec(meta)
-  if (includes) includes = JSON.parse(includes[1])
+  const meta = PJSON.parse(/{{meta (.*)}}/.exec(text)?.[1] || '{}')
+  const includes = meta.load_files || null
 
   const chapter = {
     number: +chapNum,
@@ -79,9 +77,8 @@ for (const file of fs.readdirSync('.').sort()) {
     include: includes
   }
 
-  const zip = chapterZipFile(meta, chapter)
-  let extraLinks = meta.match(/\bcode_links: (\[.*?\])/)
-  if (extraLinks) extraLinks = JSON.parse(extraLinks[1])
+  const zip = await chapterZipFile(meta, chapter)
+  const extraLinks = meta.code_links
   if (extraLinks || zip) { chapter.links = (zip ? [zip] : []).concat(extraLinks || []) }
 
   function addSolution (name, file, type, num, startCode) {
@@ -89,11 +86,10 @@ for (const file of fs.readdirSync('.').sort()) {
     const realFile = TRANSLATIONS_MAP[file] ?? file
     try {
       solution = fs.readFileSync('code/solutions/' + realFile, 'utf8')
-      extra = /^\s*<!doctype html>\s*(<base .*\n(<script src=.*\n)*)?/.exec(solution)
+      extra = /^\s*<!doctype html>\s*(?:<meta charset=[^>]+>\s*)?(<base .*\n(<script src=.*\n)*)?/.exec(solution)
       if (extra) solution = solution.slice(extra[0].length)
     } catch (e) {
-      console.error('File ', realFile, ' does not exist.', e)
-      failed = true
+      throw new Error('Cannot read exercise solution ' + realFile, { cause: e })
     }
 
     chapter.exercises.push({
@@ -111,7 +107,7 @@ for (const file of fs.readdirSync('.').sort()) {
   const header = /\n### (.*?)\n/g; const nextHeader = /\n##+ \w/g
   let num = 1
 
-  while (match = header.exec(exerciseBlock)) {
+  while ((match = header.exec(exerciseBlock))) {
     nextHeader.lastIndex = header.lastIndex
     const foundNext = nextHeader.exec(exerciseBlock)
     const nextsection = foundNext ? foundNext.index : -1
@@ -131,11 +127,11 @@ for (const file of fs.readdirSync('.').sort()) {
     ++num
   }
 
-  const nodeInfo = '// Node exercises can not be ran in the browser,\n// but you can look at their solution here.\n'
+  const nodeInfo = '// Ejecuta estos ejercicios en Node.js. Aquí puedes consultar la solución.\n'
 
   if (chapter.number == 6) {
     chapter.exercises.push({
-      name: 'Borrowing a method [3rd ed]',
+      name: 'Tomar prestado un método [3.ª ed.]',
       file: 'code/solutions/06_4_borrowing_a_method.js',
       number: '4[3]',
       type: 'js',
@@ -145,7 +141,7 @@ for (const file of fs.readdirSync('.').sort()) {
   }
   if (chapter.number == 11) {
     chapter.exercises.push({
-      name: 'Tracking the scalpel [3rd ed]',
+      name: 'Rastrear el bisturí [3.ª ed.]',
       file: 'code/solutions/11_1_tracking_the_scalpel.js',
       number: '1[3]',
       type: 'js',
@@ -157,7 +153,7 @@ for (const file of fs.readdirSync('.').sort()) {
   if (chapter.number == 20) {
     chapter.exercises = [
       {
-        name: 'Search tool',
+        name: 'Herramienta de búsqueda',
         file: 'code/solutions/20_1_search_tool.mjs',
         number: 1,
         type: 'js',
@@ -165,7 +161,7 @@ for (const file of fs.readdirSync('.').sort()) {
         solution: fs.readFileSync('code/solutions/20_1_search_tool.mjs', 'utf8')
       },
       {
-        name: 'Directory creation',
+        name: 'Creación de directorios',
         file: 'code/solutions/20_2_directory_creation.mjs',
         number: 2,
         type: 'js',
@@ -173,19 +169,19 @@ for (const file of fs.readdirSync('.').sort()) {
         solution: fs.readFileSync('code/solutions/20_2_directory_creation.mjs', 'utf8')
       },
       {
-        name: 'A public space on the web',
+        name: 'Un espacio público en la web',
         file: 'code/solutions/20_3_a_public_space_on_the_web.zip',
         number: 3,
         type: 'js',
         code: nodeInfo,
-        solution: '// This solutions consists of multiple files. Download it\n// though the link below.\n'
+        solution: '// Descarga el archivo ZIP para ver todos los archivos de esta solución.\n'
       }
     ]
   }
   if (chapter.number == 21) {
     chapter.exercises = [
       {
-        name: 'Disk persistence',
+        name: 'Persistencia en disco',
         file: 'code/solutions/21_1_disk_persistence.mjs',
         number: 1,
         type: 'js',
@@ -193,7 +189,7 @@ for (const file of fs.readdirSync('.').sort()) {
         solution: fs.readFileSync('code/solutions/21_1_disk_persistence.mjs', 'utf8')
       },
       {
-        name: 'Comment field resets',
+        name: 'Restablecimiento del campo de comentarios',
         file: 'code/solutions/21_2_comment_field_resets.mjs',
         number: 2,
         type: 'js',
@@ -207,13 +203,13 @@ for (const file of fs.readdirSync('.').sort()) {
 }
 
 output.push({
-  title: 'JavaScript and Performance',
+  title: 'JavaScript y rendimiento',
   number: 22,
-  start_code: '<!-- This chapter exists in the paper book, not in the online version -->\n\n<script>\n  runLayout(forceDirected_simple, gridGraph(12));\n</script>\n',
+  start_code: '<!-- Capítulo exclusivo de la edición impresa en inglés -->\n\n<script>\n  runLayout(forceDirected_simple, gridGraph(12));\n</script>\n',
   include: ['code/draw_layout.js', 'code/chapter/22_fast.js'],
   exercises: [
     {
-      name: 'Prime numbers',
+      name: 'Números primos',
       file: 'code/solutions/22_1_prime_numbers.js',
       number: 1,
       type: 'js',
@@ -221,7 +217,7 @@ output.push({
       solution: fs.readFileSync('code/solutions/22_1_prime_numbers.js', 'utf8')
     },
     {
-      name: 'Faster prime numbers',
+      name: 'Números primos más rápidos',
       file: 'code/solutions/22_2_faster_prime_numbers.js',
       number: 2,
       type: 'js',
@@ -229,7 +225,7 @@ output.push({
       solution: fs.readFileSync('code/solutions/22_2_faster_prime_numbers.js', 'utf8')
     },
     {
-      name: 'Pathfinding [3rd ed]',
+      name: 'Búsqueda de caminos [3.ª ed.]',
       file: 'code/solutions/22_1_pathfinding.js',
       number: '1[3]',
       type: 'js',
@@ -238,7 +234,7 @@ output.push({
       goto: 'https://eloquentjavascript.net/3rd_edition/code/#22.1'
     },
     {
-      name: 'Timing [3rd ed]',
+      name: 'Medición del tiempo [3.ª ed.]',
       file: 'code/solutions/22_2_timing.js',
       number: '2[3]',
       type: 'js',
@@ -247,7 +243,7 @@ output.push({
       goto: 'https://eloquentjavascript.net/3rd_edition/code/#22.2'
     },
     {
-      name: 'Optimizing [3rd ed]',
+      name: 'Optimización [3.ª ed.]',
       file: 'code/solutions/22_3_optimizing.js',
       number: '3[3]',
       type: 'js',
@@ -268,7 +264,18 @@ for (const file of fs.readdirSync('code/solutions/')) {
   }
 }
 
-if (!failed) { console.log('var chapterData = ' + JSON.stringify(output, null, 2) + ';') } else { process.exit(1) }
+if (failed) throw new Error('Unused exercise solutions')
+export const chapterData = output
+export const editorData = 'var chapterData = ' + JSON.stringify(output, null, 2) + ';\n'
+if (import.meta.main) process.stdout.write(editorData)
+
+await packageProject('code/skillsharing', [
+  'router.mjs', 'skillsharing_server.mjs', 'package.json',
+  'public/index.html', 'public/skillsharing.css', 'public/skillsharing_client.js'
+])
+await packageProject('code/solutions/20_3_a_public_space_on_the_web', [
+  'index.html', 'other.html', 'public_space.js'
+])
 
 function prepareHTML (code, include) {
   return '<!doctype html>\n' + (include || []).map(s => '<script src="' + s + '"></script>\n').join('') + '\n' + code
@@ -284,45 +291,47 @@ function getStartCode (text, includes) {
 
   let snippet = found[2].replace(/(\n|^)\s*\/\/ →.*\n/g, '$1')
   const directive = String(PJSON.parse(found[1]).startCode); let m
-  if (m = directive.match(/top_lines:\s*(\d+)/)) { snippet = snippet.split('\n').slice(0, Number(m[1])).join('\n') + '\n' }
-  if (m = directive.match(/bottom_lines:\s*(\d+)/)) {
+  if ((m = directive.match(/top_lines:\s*(\d+)/))) { snippet = snippet.split('\n').slice(0, Number(m[1])).join('\n') + '\n' }
+  if ((m = directive.match(/bottom_lines:\s*(\d+)/))) {
     const lines = snippet.trimRight().split('\n')
     snippet = lines.slice(lines.length - Number(m[1])).join('\n') + '\n'
   }
   if (guessType(snippet) == 'html') { return prepareHTML(snippet, includes) } else { return snippet }
 }
 
-function chapterZipFile (meta, chapter) {
-  const spec = meta.includes('zip: "html include=')
-  if (!spec) return null
-  if (!chapter.start_code) throw new Error('zip but no start code')
-
-  const data = meta.match(/include=\[(.*?)\]/)
-  const name = 'code/chapter/' + chapter.id + '.zip'
-
-  const includeMatch = meta.match(/include=\[(.*?)\]/)
-  const metaInclude = JSON.parse(`[${includeMatch[1]}]`)
-
-  const files = (chapter.include || []).concat(metaInclude).filter(f => !/(^|\/)_/.test(f))
-  const exists = fs.existsSync(name) && fs.statSync(name).mtime
-  if (exists && files.every(file => fs.statSync('html/' + file).mtime < exists)) { return name }
-
+async function writeZip(name, files) {
   const zip = new jszip()
-  for (const file of files) {
-    zip.file(chapter.id + '/' + file, fs.readFileSync('html/' + file))
+  // Keep the output identical across machines and successive builds.
+  for (const [file, content] of files) {
+    zip.file(path.basename(name) + '/' + file, content, {
+      date: new Date('1980-01-01T00:00:00Z'), createFolders: false
+    })
   }
+  const bytes = await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'})
+  const target = name + '.zip'
+  if (!fs.existsSync(target) || !bytes.equals(fs.readFileSync(target))) fs.writeFileSync(target, bytes)
+  return target
+}
 
-  if (data[1].indexOf('html') != -1) {
-    let html = chapter.start_code
-    if (guessType(html) != 'html') { html = prepareHTML('<body><script>\n' + html.trim() + '\n</script></body>', chapter.include) }
-    zip.file(chapter.id + '/index.html', html)
+function packageProject(dir, files) {
+  return writeZip(dir, files.map(file => [file, fs.readFileSync(dir + '/' + file)]))
+}
+
+async function chapterZipFile(meta, chapter) {
+  if (!meta.zip) return null
+  const files = new Map()
+  for (const file of [...chapter.include, ...(meta.include || [])]) {
+    if (!/^(?:code|img|css)\/(?:[\w-]+\/)*[\w.-]+$/.test(file)) throw new Error('Invalid asset path: ' + file)
+    files.set(file, fs.readFileSync('html/' + file))
   }
-  if (data[1].indexOf('node') != -1) {
-    zip.file(chapter.id + '/code/load.js', fs.readFileSync('code/load.js', 'utf8'))
-    let js = chapter.start_code
-    if (chapter.include) js = '// load dependencies\nrequire("./code/load")(' + chapter.include.map(JSON.stringify).join(', ') + ');\n\n' + js
-    zip.file(chapter.id + '/run_with_node.js', js)
+  if (meta.zip.includes('html')) {
+    const start = chapter.start_code
+    const html = guessType(start) === 'html' ? start : prepareHTML('<body><script>\n' + start.trim() + '\n</script></body>', chapter.include)
+    files.set('index.html', html.replace('<!doctype html>', '<!doctype html>\n<html lang="es">\n<meta charset="utf-8">\n<title>' + chapter.title + '</title>'))
   }
-  zip.generateAsync({ type: 'uint8array' }).then(content => fs.writeFileSync(name, content))
-  return name
+  if (meta.zip.includes('node')) {
+    files.set('code/load.js', fs.readFileSync('code/load.js'))
+    files.set('run_with_node.js', 'require("./code/load")(' + chapter.include.map(file => JSON.stringify(file)).join(', ') + ');\n\n' + chapter.start_code)
+  }
+  return writeZip('code/chapter/' + chapter.id, files)
 }

@@ -141,7 +141,7 @@ var request = function(){
     }
 
     getParent() {
-      this.parent = window.__sandbox ? window.__sandbox.output.div : document.body
+      this.parent = document.body
     }
 
     update(n, data) {

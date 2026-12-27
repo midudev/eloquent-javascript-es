@@ -1,193 +1,98 @@
 <!doctype html>
 <html lang="es">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","@id":"https://www.eloquentjavascript.es/#book","name":"Eloquent JavaScript","author":{"@type":"Person","name":"Marijn Haverbeke"},"inLanguage":"es","url":"https://www.eloquentjavascript.es/","isAccessibleForFree":true}</script>
-  <title>Eloquent JavaScript en Español</title>
-  <meta name="description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Aprende desde las primeras funciones hasta el DOM y Node.js con ejercicios y proyectos.">
-
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.eloquentjavascript.es/">
-  <meta property="og:title" content="Eloquent JavaScript en Español">
-  <meta property="og:description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Aprende desde las primeras funciones hasta el DOM y Node.js con ejercicios y proyectos.">
-  <meta property="og:image" content="https://www.eloquentjavascript.es/og.jpg">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://www.eloquentjavascript.es/">
-  <meta name="twitter:title" content="Eloquent JavaScript en Español">
-  <meta name="twitter:description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Aprende desde las primeras funciones hasta el DOM y Node.js con ejercicios y proyectos.">
-  <meta name="twitter:image" content="https://www.eloquentjavascript.es/og.jpg">
-
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Eloquent JavaScript en español | Libro gratis, 4.ª edición</title>
+  <meta name="description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Practica con ejemplos interactivos y ejercicios resueltos o descarga el libro en PDF y EPUB.">
+  <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://www.eloquentjavascript.es/">
-
-  <link rel=stylesheet href="css/ejs.css">
-  <style>
-    article {
-      display: flex;
-      margin: 0 2em;
-      flex-wrap: wrap;
-      max-width: none;
-      max-width: calc(38em + 500px);
-    }
-
-    #cover {
-      flex-basis: 480px;
-      max-width: 35em;
-      flex-grow: 1;
-      margin-right: 3em;
-    }
-
-    #contents {
-      flex-basis: 500px;
-      flex-grow: 1;
-      max-width: 35em;
-    }
-
-    #links {
-      flex-basis: 100%;
-      max-width: 35em;
-    }
-
-    li.contents-intro:before {
-      display: none;
-    }
-
-    .toc h3 {
-      float: right;
-      font-family: inherit;
-      margin: 0;
-      font-weight: normal;
-      font-size: 90%;
-    }
-
-    @media screen and (max-width: 585px) {
-      .toc h3 {
-        display: none
-      }
-    }
-
-    @media screen and (max-width: 500px) {
-      #cover {
-        margin-right: 0
-      }
-
-      article {
-        margin: 0
-      }
-    }
-
-    ul.links {
-      list-style-type: circle;
-    }
-
-    img.logo {
-      vertical-align: text-top;
-      padding: 0px 4px;
-      border: 0;
-    }
-  </style>
+  <meta property="og:title" content="Eloquent JavaScript en español | Libro gratis, 4.ª edición">
+  <meta property="og:description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Practica con ejemplos interactivos y ejercicios resueltos o descarga el libro en PDF y EPUB.">
+  <meta property="og:url" content="https://www.eloquentjavascript.es/">
+  <meta property="og:image" content="https://www.eloquentjavascript.es/og.jpg">
+  <meta property="og:image:alt" content="Eloquent JavaScript en español, cuarta edición">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Eloquent JavaScript en español">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta name="twitter:title" content="Eloquent JavaScript en español | Libro gratis, 4.ª edición">
+  <meta name="twitter:description" content="Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Practica con ejemplos interactivos y ejercicios resueltos o descarga el libro en PDF y EPUB.">
+  <meta name="twitter:url" content="https://www.eloquentjavascript.es/">
+  <meta name="twitter:image" content="https://www.eloquentjavascript.es/og.jpg">
+  <meta name="twitter:image:alt" content="Eloquent JavaScript en español, cuarta edición">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Book","@id":"https://www.eloquentjavascript.es/#book","name":"Eloquent JavaScript","url":"https://www.eloquentjavascript.es/","inLanguage":"es","bookEdition":"4","author":{"@type":"Person","name":"Marijn Haverbeke"},"translator":{"@type":"Person","name":"midudev","url":"https://www.twitch.tv/midudev"},"image":"https://www.eloquentjavascript.es/img/cover.jpg","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by-nc/3.0/","translationOfWork":{"@type":"Book","name":"Eloquent JavaScript","inLanguage":"en","url":"https://eloquentjavascript.net/"},"hasPart":[{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/00_intro.html#chapter","name":"Introducción","url":"https://www.eloquentjavascript.es/00_intro.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/01_values.html#chapter","name":"Valores, Tipos y Operadores","url":"https://www.eloquentjavascript.es/01_values.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/02_program_structure.html#chapter","name":"Estructura del Programa","url":"https://www.eloquentjavascript.es/02_program_structure.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/03_functions.html#chapter","name":"Funciones","url":"https://www.eloquentjavascript.es/03_functions.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/04_data.html#chapter","name":"Estructuras de datos: Objetos y Arrays","url":"https://www.eloquentjavascript.es/04_data.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/05_higher_order.html#chapter","name":"Funciones de Orden Superior","url":"https://www.eloquentjavascript.es/05_higher_order.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/06_object.html#chapter","name":"La Vida Secreta de los Objetos","url":"https://www.eloquentjavascript.es/06_object.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/07_robot.html#chapter","name":"Proyecto: Un Robot","url":"https://www.eloquentjavascript.es/07_robot.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/08_error.html#chapter","name":"Bugs y Errores","url":"https://www.eloquentjavascript.es/08_error.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/09_regexp.html#chapter","name":"Expresiones regulares","url":"https://www.eloquentjavascript.es/09_regexp.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/10_modules.html#chapter","name":"Módulos","url":"https://www.eloquentjavascript.es/10_modules.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/11_async.html#chapter","name":"Programación Asíncrona","url":"https://www.eloquentjavascript.es/11_async.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/12_language.html#chapter","name":"Proyecto: Un Lenguaje de Programación","url":"https://www.eloquentjavascript.es/12_language.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/13_browser.html#chapter","name":"JavaScript y el Navegador","url":"https://www.eloquentjavascript.es/13_browser.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/14_dom.html#chapter","name":"El Modelo de Objetos del Documento","url":"https://www.eloquentjavascript.es/14_dom.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/15_event.html#chapter","name":"Manejo de Eventos","url":"https://www.eloquentjavascript.es/15_event.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/16_game.html#chapter","name":"Proyecto: Un juego de plataformas","url":"https://www.eloquentjavascript.es/16_game.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/17_canvas.html#chapter","name":"Dibujando en Canvas","url":"https://www.eloquentjavascript.es/17_canvas.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/18_http.html#chapter","name":"HTTP y Formularios","url":"https://www.eloquentjavascript.es/18_http.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/19_paint.html#chapter","name":"Proyecto: Editor de Arte Pixelado","url":"https://www.eloquentjavascript.es/19_paint.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/20_node.html#chapter","name":"Node.js","url":"https://www.eloquentjavascript.es/20_node.html"},{"@type":"Chapter","@id":"https://www.eloquentjavascript.es/21_skillsharing.html#chapter","name":"Proyecto: Sitio web de intercambio de habilidades","url":"https://www.eloquentjavascript.es/21_skillsharing.html"}],"description":"Lee gratis Eloquent JavaScript de Marijn Haverbeke en español. Practica con ejemplos interactivos y ejercicios resueltos o descarga el libro en PDF y EPUB."},{"@type":"WebSite","@id":"https://www.eloquentjavascript.es/#website","name":"Eloquent JavaScript en español","alternateName":"JavaScript elocuente","url":"https://www.eloquentjavascript.es/","inLanguage":"es","mainEntity":{"@id":"https://www.eloquentjavascript.es/#book"}}]}</script>
+  <link rel="preload" href="/font/cinzel_bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/ejs.css">
 </head>
-
-<article>
-  <div id=cover>
-
-    <p style="margin: 1em 0">
-      <a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.pdf">
-        <img src="img/cover.jpg" alt="Cover image"
-          style="border: 1px solid black; max-width: 100%; box-shadow: 4px 4px 7px rgba(0, 0, 0, 0.4)">
-      </a>
-    </p>
-
-    <h1>Eloquent JavaScript<div style="font-size: 70%">4ª edición (2024)</div>
-      </h2>
-
-      <p>Este libro trata de JavaScript, programación y los maravillosos mundos digitales. Puedes leerlo online aquí, o
-        comprar tu propia <a href="https://nostarch.com/ejs3">copia en papel</a> (3ª edición y en inglés).</p>
-
-      <p>Escrito por Marijn Haverbeke.</p>
-      <p>Traducido al español por <a href='https://twitch.tv/midudev'>@midudev</a></p>
-
-      <div style="font-size: 80%">
-        <p>Licenciado bajo
-          una <a href="https://creativecommons.org/licenses/by-nc/3.0/">Licencia de Atribución-NoComercial de Creative
-            Commons</a>. Todo el código en este libro
-          puede también considerarse licenciado bajo
-          una <a href="https://eloquentjavascript.net/code/LICENSE">licencia MIT</a>.</p>
-
-        <p>Ilustraciones de varios artistas: Portada
-          por <a href="http://www.pechane.com/">Péchane Sumi-e</a>. Ilustraciones de capítulos por <a
-            href="http://madalinatantareanu.com/">Madalina
-            Tantareanu</a>. Arte pixel en los Capítulos 7 y 16 por Antonio Perdomo
-          Pastor. Diagramas de expresiones regulares en el Capítulo 9 generados
-          con <a href="https://regexper.com">regexper.com</a> por Jeff
-          Avallone. Fotografía del pueblo en el Capítulo 11 por Fabrice Creuzot. Concepto de juego para el Capítulo 16
-          por <a href="http://lessmilk.com">Thomas
-            Palef</a>.</p>
-      </div>
-
-
-  </div>
-
-  <div id=contents>
-
-    <h2>Contenido</h2>
-
-    <ol class=toc>
-      <li class="contents-intro"><a href="00_intro.html">Introducción</a>
-      <li>
-        <h3>(Parte 1: Lenguaje)</h3>
-        <a href="01_values.html">Valores, Tipos y Operadores</a>
-      </li>
+<body>
+<main>
+<article class="home">
+  <header id="cover">
+    <h1>Eloquent JavaScript en español</h1>
+    <p class="edition">4.ª edición · 2024</p>
+    <p>Aprende a programar en JavaScript con el libro de Marijn Haverbeke, traducido por <a href="https://www.twitch.tv/midudev">midudev</a>. Lee gratis los 21 capítulos, ejecuta los ejemplos y practica con los ejercicios y sus soluciones.</p>
+    <p class="reading"><a href="00_intro.html">Empezar a leer</a> · <a href="#contents">Índice</a> · <a href="#downloads">Descargas</a></p>
+    <a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.pdf">
+      <picture>
+        <source type="image/webp" srcset="img/cover-320.webp 320w, img/cover-560.webp 560w, img/cover-848.webp 848w" sizes="(max-width: 360px) calc(100vw - 40px), (max-width: 950px) 320px, 480px">
+        <img src="img/cover.jpg" width="848" height="1100" fetchpriority="high" alt="Descargar el PDF de Eloquent JavaScript en español, cuarta edición">
+      </picture>
+    </a>
+  </header>
+  <div>
+    <nav id="contents" aria-labelledby="toc-title">
+      <h2 id="toc-title">Índice del libro</h2>
+      <ol class="toc" start="0">
+      <li><a href="00_intro.html">Introducción</a></li>
+      <li><span class="part">Lenguaje</span><a href="01_values.html">Valores, Tipos y Operadores</a></li>
       <li><a href="02_program_structure.html">Estructura del Programa</a></li>
       <li><a href="03_functions.html">Funciones</a></li>
-      <li><a href="04_data.html">Estructuras de Datos: Objetos y Arreglos</a></li>
+      <li><a href="04_data.html">Estructuras de datos: Objetos y Arrays</a></li>
       <li><a href="05_higher_order.html">Funciones de Orden Superior</a></li>
       <li><a href="06_object.html">La Vida Secreta de los Objetos</a></li>
       <li><a href="07_robot.html">Proyecto: Un Robot</a></li>
-      <li><a href="08_error.html">Errores y Bugs</a></li>
-      <li><a href="09_regexp.html">Expresiones Regulares</a></li>
+      <li><a href="08_error.html">Bugs y Errores</a></li>
+      <li><a href="09_regexp.html">Expresiones regulares</a></li>
       <li><a href="10_modules.html">Módulos</a></li>
-      <li><a href="11_async.html">Programación Asincrónica</a></li>
+      <li><a href="11_async.html">Programación Asíncrona</a></li>
       <li><a href="12_language.html">Proyecto: Un Lenguaje de Programación</a></li>
-      <li>
-        <h3>(Parte 2: Navegador)</h3>
-        <a href="13_browser.html">JavaScript y el Navegador</a>
-      </li>
+      <li><span class="part">Navegador</span><a href="13_browser.html">JavaScript y el Navegador</a></li>
       <li><a href="14_dom.html">El Modelo de Objetos del Documento</a></li>
       <li><a href="15_event.html">Manejo de Eventos</a></li>
-      <li><a href="16_game.html">Proyecto: Un Juego de Plataformas</a></li>
-      <li><a href="17_canvas.html">Dibujando en el Canvas</a></li>
+      <li><a href="16_game.html">Proyecto: Un juego de plataformas</a></li>
+      <li><a href="17_canvas.html">Dibujando en Canvas</a></li>
       <li><a href="18_http.html">HTTP y Formularios</a></li>
-      <li><a href="19_paint.html">Proyecto: Un Editor de Arte Pixel</a></li>
-      <li>
-        <h3>(Parte 3: Node)</h3>
-        <a href="20_node.html">Node.js</a>
-      </li>
-      <li><a href="21_skillsharing.html">Proyecto: Sitio Web de Compartir Habilidades</a></li>
-
-    </ol>
-
-    <div id=links>
-      <h2>Enlaces y descargas</h2>
-
-      <ul class="links">
-        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.pdf">Descargar PDF del libro</a> (&amp; <a
-            href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book_mobile.pdf">Descargar versión pequeña para
-            móviles</a>)</li>
-        <li><a href="code">Editor de Código y soluciones de ejercicios</a></li>
-        <li><a href="errata.html">Erratas para el libro impreso</a></li>
-        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.epub">Este libro como archivo EPUB</a>
-        </li>
-        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.mobi">Este libro como archivo MOBI
-            (Kindle)</a>
-        </li>
+      <li><a href="19_paint.html">Proyecto: Editor de Arte Pixelado</a></li>
+      <li><span class="part">Node.js</span><a href="20_node.html">Node.js</a></li>
+      <li><a href="21_skillsharing.html">Proyecto: Sitio web de intercambio de habilidades</a></li>
+      </ol>
+    </nav>
+    <section id="downloads">
+      <h2 id="links">Descargas gratuitas</h2>
+      <ul>
+        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.pdf">PDF del libro</a> y <a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book_mobile.pdf">PDF para móviles</a></li>
+        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.epub">Libro en EPUB</a></li>
+        <li><a href="https://pub-97d2f14809854ff1870055724c829992.r2.dev/book.mobi">Libro en MOBI (Kindle)</a></li>
       </ul>
-
-      <p>Una versión en papel (en inglés) de Eloquent JavaScript, incluyendo un capítulo
-        adicional, es publicada por <a href="http://www.nostarch.com/ejs3">No Starch Press</a>.</p>
-    </div>
-
+      <h2>Recursos</h2>
+      <ul>
+        <li><a href="/code/">Editor de JavaScript y soluciones de los ejercicios</a></li>
+        <li><a href="errata.html">Erratas y correcciones</a></li>
+        <li><a href="https://eloquentjavascript.net/" hreflang="en">Libro original en inglés</a> y <a href="https://nostarch.com/eloquent-javascript-4th-edition" hreflang="en">edición impresa en inglés</a></li>
+      </ul>
+    </section>
   </div>
+  <footer>
+    <p>El libro se publica con una <a rel="license" href="https://creativecommons.org/licenses/by-nc/3.0/">licencia Creative Commons Atribución-NoComercial</a>. El código también está disponible bajo la <a href="/code/LICENSE">licencia MIT</a>.</p>
+    <p>Portada de <a href="https://www.pechane.com/">Péchane Sumi-e</a> e ilustraciones de <a href="https://www.madalinatantareanu.com/">Madalina Tantareanu</a>. Arte píxel de los capítulos 7 y 16 de Antonio Perdomo Pastor. Diagramas del capítulo 9 generados con <a href="https://regexper.com/">regexper.com</a> de Jeff Avallone. Fotografía del pueblo del capítulo 11 de Fabrice Creuzot. Concepto del juego del capítulo 16 de <a href="https://www.lessmilk.com/">Thomas Palef</a>.</p>
+  </footer>
 </article>
+</main>
+</body>
+</html>

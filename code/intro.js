@@ -1,5 +1,6 @@
 function rango(start, end, step) {
   if (step == null) step = 1;
+  if (step === 0) throw new RangeError("El paso no puede ser cero");
   var array = [];
 
   if (step > 0) {
@@ -18,6 +19,8 @@ function suma(array) {
     total += array[i];
   return total;
 }
+
+var range = rango, sum = suma;
 
 function factorial(n) {
   if (n == 0) {

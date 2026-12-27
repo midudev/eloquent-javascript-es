@@ -14,7 +14,7 @@ quote}}
 
 {{index "línea de comandos"}}
 
-Hasta ahora, hemos utilizado el lenguaje JavaScript en un solo entorno: el navegador. Este capítulo y el [siguiente](skillsharing) introducirán brevemente ((Node.js)), un programa que te permite aplicar tus habilidades con JavaScript fuera del navegador. Con él, puedes construir desde pequeñas herramientas de línea de comandos hasta servidores HTTP ((server)) que alimentan ((sitios web)) dinámicos.
+Hasta ahora, hemos utilizado el lenguaje JavaScript en un solo entorno: el navegador. Este capítulo y el [proyecto de intercambio de habilidades](skillsharing) introducirán brevemente ((Node.js)), un programa que te permite aplicar tus habilidades con JavaScript fuera del navegador. Con él, puedes construir desde pequeñas herramientas de línea de comandos hasta servidores HTTP ((server)) que alimentan ((sitios web)) dinámicos.
 
 Estos capítulos tienen como objetivo enseñarte los conceptos principales que Node.js utiliza y darte información suficiente para escribir programas útiles para él. No intentan ser un tratamiento completo, ni siquiera exhaustivo, de la plataforma.
 
@@ -24,7 +24,7 @@ Mientras que podrías ejecutar el código en los capítulos anteriores directame
 
 if}}
 
-Si deseas seguir y ejecutar el código en este capítulo, necesitarás instalar Node.js versión 18 o superior. Para hacerlo, ve a [_https://nodejs.org_](https://nodejs.org) y sigue las instrucciones de instalación para tu sistema operativo. También puedes encontrar más ((documentación)) para Node.js allí.
+Si deseas seguir y ejecutar el código en este capítulo, necesitarás instalar Node.js versión 18 o superior. Para hacerlo, ve al [sitio oficial de Node.js](https://nodejs.org/es/) y sigue las instrucciones de instalación para tu sistema operativo. También puedes encontrar más ((documentación)) para Node.js allí.
 
 ## Antecedentes
 
@@ -171,7 +171,7 @@ $ node
 
 {{index "función require", "directorio node_modules", "programa npm"}}
 
-Después de ejecutar `npm install`, ((NPM)) habrá creado un directorio llamado `node_modules`. Dentro de ese directorio estará un directorio `ini` que contiene la ((biblioteca)). Puedes abrirlo y ver el código. Cuando importamos `"ini"`, esta biblioteca se carga, y podemos llamar a su propiedad `parse` para analizar un archivo de configuración.Por defecto, NPM instala paquetes en el directorio actual, en lugar de en un lugar centralizado. Si estás acostumbrado a otros gestores de paquetes, esto puede parecer inusual, pero tiene ventajas: pone a cada aplicación en control total de los paquetes que instala y facilita la gestión de versiones y limpieza al eliminar una aplicación.
+Después de ejecutar `npm install`, ((NPM)) habrá creado un directorio llamado `node_modules`. Dentro de ese directorio estará un directorio `ini` que contiene la ((biblioteca)). Puedes abrirlo y ver el código. Cuando importamos `"ini"`, esta biblioteca se carga, y podemos llamar a su propiedad `parse` para analizar un archivo de configuración. Por defecto, NPM instala paquetes en el directorio actual, en lugar de en un lugar centralizado. Si estás acostumbrado a otros gestores de paquetes, esto puede parecer inusual, pero tiene ventajas: pone a cada aplicación en control total de los paquetes que instala y facilita la gestión de versiones y limpieza al eliminar una aplicación.
 
 ### Archivos de paquete
 
@@ -216,7 +216,7 @@ Un carácter de intercalación (`^`) delante del número de versión para una de
 
 {{index publishing}}
 
-El comando `npm` también se utiliza para publicar nuevos paquetes o nuevas versiones de paquetes. Si ejecutas `npm publish` en un ((directorio)) que tiene un archivo `package.json`, se publicará un paquete con el nombre y versión listados en el archivo JSON en el registro. Cualquiera puede publicar paquetes en NPM, aunque solo bajo un nombre de paquete que aún no esté en uso, ya que no sería bueno que personas aleatorias pudieran actualizar paquetes existentes.Este libro no profundizará más en los detalles del uso de ((NPM)). Consulta [_https://npmjs.org_](https://npmjs.org) para obtener más documentación y una forma de buscar paquetes.
+El comando `npm` también se utiliza para publicar nuevos paquetes o nuevas versiones de paquetes. Si ejecutas `npm publish` en un ((directorio)) que tiene un archivo `package.json`, se publicará un paquete con el nombre y versión listados en el archivo JSON en el registro. Cualquiera puede publicar paquetes en NPM, aunque solo bajo un nombre de paquete que aún no esté en uso, ya que no sería bueno que personas aleatorias pudieran actualizar paquetes existentes. Este libro no profundizará más en los detalles del uso de ((NPM)). Consulta la [documentación de npm](https://docs.npmjs.com/) para saber cómo buscar y publicar paquetes.
 
 ## El módulo del sistema de archivos
 
@@ -267,7 +267,7 @@ Aquí no fue necesario especificar la codificación: `writeFile` asumirá que cu
 
 {{index "node:fs", "función" "readdir", "función" "stat", "función" "rename", "función" "unlink"}}
 
-El módulo `node:fs` contiene muchas otras funciones útiles: `readdir` te dará los archivos en un ((directorio)) como un array de cadenas, `stat` recuperará información sobre un archivo, `rename` cambiará el nombre de un archivo, `unlink` lo eliminará, entre otros. Consulta la documentación en [_https://nodejs.org_](https://nodejs.org) para obtener detalles específicos.
+El módulo `node:fs` contiene muchas otras funciones útiles: `readdir` te dará los archivos en un ((directorio)) como un array de cadenas, `stat` recuperará información sobre un archivo, `rename` cambiará el nombre de un archivo, `unlink` lo eliminará, entre otros. Consulta la [documentación del módulo de archivos de Node.js](https://nodejs.org/api/fs.html) para obtener detalles específicos.
 
 {{index ["programación asíncrona", "en Node.js"], "Node.js", "manejo de errores", "función de devolución de llamada"}}
 
@@ -322,7 +322,7 @@ console.log("¡Escuchando! (puerto 8000)");
 
 {{index puerto, localhost}}
 
-Si ejecutas este script en tu propia máquina, puedes apuntar tu navegador web a [_http://localhost:8000/hola_](http://localhost:8000/hola) para hacer una solicitud a tu servidor. Responderá con una pequeña página HTML.
+Si ejecutas este script en tu propia máquina, puedes apuntar tu navegador web a [la ruta local /hola](http://localhost:8000/hola) para hacer una solicitud a tu servidor. Responderá con una pequeña página HTML.
 
 {{index "función createServer", HTTP}}
 
@@ -430,16 +430,20 @@ import {createServer} from "node:http";
 const methods = Object.create(null);
 
 createServer((request, response) => {
+  if (!["localhost:8000", "127.0.0.1:8000"].includes(request.headers.host)) {
+    response.writeHead(403);
+    return response.end();
+  }
   let handler = methods[request.method] || notAllowed;
   handler(request).catch(error => {
     if (error.status != null) return error;
-    return {body: String(error), status: 500};
+    return {body: "Error del servidor", status: 500};
   }).then(({body, status = 200, type = "text/plain"}) => {
     response.writeHead(status, {"Content-Type": type});
-    if (body && body.pipe) body.pipe(response);
+    if (body && body.pipe) body.on("error", () => response.destroy()).pipe(response);
     else response.end(body);
   });
-}).listen(8000);
+}).listen(8000, "127.0.0.1");
 
 async function notAllowed(request) {
   return {
@@ -470,21 +474,35 @@ Cuando el valor de `body` es un ((readable stream)), este tendrá un método `pi
 Para determinar qué ruta de archivo corresponde a una URL de solicitud, la función `urlPath` utiliza la clase integrada `URL` (que también existe en el navegador) para analizar la URL. Este constructor espera una URL completa, no solo la parte que comienza con la barra diagonal que obtenemos de `request.url`, por lo que le proporcionamos un nombre de dominio falso para completar. Extrae su ruta, que será algo como `"/archivo.txt"`, la decodifica para eliminar los códigos de escape estilo `%20`, y la resuelve en relación con el directorio de trabajo del programa.
 
 ```{includeCode: ">code/file_server.mjs"}
-import {parse} from "node:url";
-import {resolve, sep} from "node:path";
+import {resolve, relative, sep} from "node:path";
+import {lstat} from "node:fs/promises";
 
 const baseDirectory = process.cwd();
 
-function urlPath(url) {
+async function urlPath(url) {
   let {pathname} = new URL(url, "http://d");
   let path = resolve(decodeURIComponent(pathname).slice(1));
   if (path != baseDirectory &&
       !path.startsWith(baseDirectory + sep)) {
     throw {status: 403, body: "Prohibido"};
   }
+  let current = baseDirectory;
+  for (let part of relative(baseDirectory, path).split(sep)) {
+    current = resolve(current, part);
+    try {
+      if ((await lstat(current)).isSymbolicLink()) {
+        throw {status: 403, body: "Enlace simbólico no permitido"};
+      }
+    } catch (error) {
+      if (error.code == "ENOENT") break;
+      throw error;
+    }
+  }
   return path;
 }
 ```
+
+La función también comprueba cada tramo de la ruta con `lstat` para rechazar enlaces simbólicos. Esta comprobación no protege contra cambios simultáneos en el disco. Ejecuta el ejemplo únicamente en un directorio de pruebas que nadie más pueda modificar.
 
 Tan pronto como configuras un programa para aceptar solicitudes de red, debes empezar a preocuparte por la ((seguridad)). En este caso, si no tenemos cuidado, es probable que terminemos exponiendo accidentalmente todo nuestro ((sistema de archivos)) a la red.
 
@@ -504,10 +522,10 @@ Una pregunta complicada es qué tipo de encabezado `Content-Type` debemos establ
 
 {{index "programa npm"}}
 
-El siguiente comando de `npm`, en el directorio donde reside el script del servidor, instala una versión específica de `mime`:
+El siguiente comando de `npm`, en el directorio donde reside el script del servidor, instala una versión específica de `mime-types`:
 
 ```{lang: null}
-$ npm install mime-types@2.1.0
+$ npm install mime-types@3.0.2
 ```
 
 {{index "404 (código de estado HTTP)", "función stat", [archivo, recurso]}}
@@ -520,7 +538,7 @@ import {stat, readdir} from "node:fs/promises";
 import {lookup} from "mime-types";
 
 methods.GET = async function(request) {
-  let path = urlPath(request.url);
+  let path = await urlPath(request.url);
   let stats;
   try {
     stats = await stat(path);
@@ -532,7 +550,7 @@ methods.GET = async function(request) {
     return {body: (await readdir(path)).join("\n")};
   } else {
     return {body: createReadStream(path),
-            type: lookup(path)};
+            type: lookup(path) || "application/octet-stream"};
   }
 };
 ```
@@ -559,7 +577,7 @@ El código para manejar las solicitudes `DELETE` es ligeramente más sencillo.
 import {rmdir, unlink} from "node:fs/promises";
 
 methods.DELETE = async function(request) {
-  let path = urlPath(request.url);
+  let path = await urlPath(request.url);
   let stats;
   try {
     stats = await stat(path);
@@ -595,8 +613,10 @@ function pipeStream(from, to) {
     to.on("finish", resolve);
     from.pipe(to);
   });
-}```methods.PUT = async function(request) {
-  let path = urlPath(request.url);
+}
+
+methods.PUT = async function(request) {
+  let path = await urlPath(request.url);
   await pipeStream(request, createWriteStream(path));
   return {status: 204};
 };
@@ -612,7 +632,7 @@ Cuando algo sale mal al abrir el archivo, `createWriteStream` seguirá devolvien
 
 {{index descarga, "ejemplo de servidor de archivos", "Node.js"}}
 
-El script completo del servidor está disponible en [_https://eloquentjavascript.net/code/file_server.mjs_](https://eloquentjavascript.net/code/file_server.mjs). Puedes descargarlo y, después de instalar sus dependencias, ejecutarlo con Node para iniciar tu propio servidor de archivos. Y, por supuesto, puedes modificarlo y ampliarlo para resolver los ejercicios de este capítulo o para experimentar.
+El script completo del servidor está disponible en [el archivo file_server.mjs](https://www.eloquentjavascript.es/code/file_server.mjs). Puedes descargarlo y, después de instalar sus dependencias, ejecutarlo con Node para iniciar tu propio servidor de archivos. Usa una carpeta de pruebas vacía, sin enlaces simbólicos ni archivos privados. Este ejemplo permite escribir y borrar archivos sin autenticación y solo debe usarse en local. Y, por supuesto, puedes modificarlo y ampliarlo para resolver los ejercicios de este capítulo o para experimentar.
 
 {{index "cuerpo (HTTP)", "programa curl", [HTTP, cliente], ["método", HTTP]}}
 
@@ -691,7 +711,7 @@ Añade soporte para el método `MKCOL` ("make collection"), que debería crear u
 import {mkdir} from "node:fs/promises";
 
 methods.MKCOL = async function(request) {
-  let path = urlPath(request.url);
+  let path = await urlPath(request.url);
   let stats;
   try {
     stats = await stat(path);
@@ -735,7 +755,7 @@ No trabajes directamente en el código expuesto por el servidor de archivos ya q
 
 {{index "ejemplo de servidor de archivos", "etiqueta textarea (HTML)", "función fetch", "ruta relativa", "espacio público (ejercicio)"}}
 
-Puedes crear un elemento `<textarea>` para contener el contenido del archivo que se está editando. Una solicitud `GET`, utilizando `fetch`, puede recuperar el contenido actual del archivo. Puedes usar URLs relativas como _index.html_, en lugar de [_http://localhost:8000/index.html_](http://localhost:8000/index.html), para hacer referencia a archivos en el mismo servidor que el script en ejecución.
+Puedes crear un elemento `<textarea>` para contener el contenido del archivo que se está editando. Una solicitud `GET`, utilizando `fetch`, puede recuperar el contenido actual del archivo. Puedes usar URLs relativas como _index.html_, en lugar de [la página local index.html](http://localhost:8000/index.html), para hacer referencia a archivos en el mismo servidor que el script en ejecución.
 
 {{index "etiqueta form (HTML)", "evento submit", "método PUT"}}
 

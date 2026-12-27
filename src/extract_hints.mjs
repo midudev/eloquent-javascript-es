@@ -10,7 +10,7 @@ for (let name of readdirSync(".")) {
 
   let curSubsection
   let re = /\n### (.*?)\n|\{\{hint\n([^]+?)\nhint\}\}/g, m
-  while (m = re.exec(file)) {
+  while ((m = re.exec(file))) {
     if (m[1]) {
       curSubsection = m[1]
     } else {

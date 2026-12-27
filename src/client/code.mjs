@@ -2,7 +2,7 @@ import { EditorView, keymap } from '@codemirror/view'
 import { language } from '@codemirror/language'
 import { EditorState, Facet } from '@codemirror/state'
 import { createState, updateLanguage } from './editor.mjs'
-import { Sandbox } from './sandbox.mjs'
+import { Sandbox } from './frame.mjs'
 
 const contextFacet = Facet.define({ combine: vs => vs[0] })
 
@@ -68,15 +68,26 @@ class CodeSandbox {
     this.runLocally = document.querySelector('#runLocally')
     this.localFileList = document.querySelector('#local-files')
 
-    document.querySelector('#run').addEventListener('click', () => this.runCode())
+    this.runButton = document.querySelector('#run')
+    this.runButton.addEventListener('click', () => this.runCode())
 
     document.querySelector('#solution').addEventListener('click', () => {
       const context = this.editor.state.facet(contextFacet)
       this.setEditorState(context.solution, context)
     })
 
-    this.parseFragment() || this.selectChapter(0, 'box')
+    this.selectChapter(0, 'box')
+    this.parseFragment()
     addEventListener('hashchange', () => this.parseFragment())
+    document.querySelector('.exercise-list').addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]')
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      document.location.hash = link.hash
+      this.parseFragment()
+      this.editor.focus()
+      document.querySelector('.controls').scrollIntoView()
+    })
   }
 
   setEditorState (code, context) {
@@ -89,8 +100,8 @@ class CodeSandbox {
     const chapter = getChapter(this.chapters.value); let visible
     if (value == 'box') {
       let code = (this.chapters.value < 20 || this.chapters.value > 21)
-        ? 'Run code here in the context of Chapter ' + chapter.number
-        : "Code from Node.js chapters can't be run in the browser"
+        ? 'Escribe aquí tu código para el capítulo ' + chapter.number
+        : "Los ejemplos de Node.js se ejecutan en tu equipo"
       const guessed = guessType(chapter.start_code)
       if (guessed == 'javascript') { code = '// ' + code } else { code = '<!-- ' + code + ' -->' }
       if (chapter.start_code) code += '\n\n' + chapter.start_code
@@ -109,8 +120,14 @@ class CodeSandbox {
       })
       visible = 'exercise'
       const link = document.querySelector('#download')
-      link.setAttribute('download', 'solution' + value + '.js')
-      if (/\.zip$/.test(exercise.file)) { link.href = '../' + exercise.file } else { link.href = 'data:text/plain;charset=UTF-8,' + encodeURIComponent(exercise.solution) }
+      link.download = exercise.file.split('/').pop()
+      if (exercise.type === 'html') {
+        // A saved HTML example still needs to resolve the book's scripts, styles and images.
+        const html = exercise.solution.replace('<!doctype html>', `<!doctype html>\n<meta charset="utf-8">\n<base href="${location.origin}/">`)
+        link.href = 'data:text/plain;charset=UTF-8,' + encodeURIComponent(html)
+      } else {
+        link.href = '/' + exercise.file
+      }
     }
     ['box', 'exercise'].forEach(id => {
       document.querySelector('#' + id + '_info').style.display =
@@ -120,41 +137,38 @@ class CodeSandbox {
 
   clearSandbox () {
     if (this.sandbox) {
-      this.sandbox.frame.remove()
+      this.sandbox.destroy()
       this.sandbox = null
     }
   }
 
   runCode () {
+    if (this.runButton.disabled) return
     this.clearSandbox()
     const val = this.editor.state.doc.toString(); const type = this.editor.state.facet(language).name
     const context = this.editor.state.facet(contextFacet)
-    Sandbox.create({
+    this.output.clear()
+    this.sandbox = Sandbox.create({
       loadFiles: hasIncludes(val, context.include) ? [] : context.include,
-      emptyPath: '../',
-      place: type == 'html' &&
-        function (node) {
-          const out = document.querySelector('.sandbox-output')
-          out.parentNode.insertBefore(node, out)
-        }
-    }).then(box => {
-      this.sandbox = box
-      this.output.clear()
-      if (type == 'html') { box.setHTML(val, this.output) } else { box.run(val, this.output) }
+      output: this.output,
+      place: type === 'html' ? node => this.output.div.before(node) : null
     })
+    this.sandbox.execute(val, this.output, {html: type === 'html'})
   }
 
   selectChapter (number, context) {
     this.per.textContent = ''
     const chapter = getChapter(number)
+    this.runButton.disabled = chapter.number === 20 || chapter.number === 21
+    this.runButton.textContent = this.runButton.disabled ? 'Ejecución local con Node.js' : 'Ejecutar código'
     if (chapter.exercises.length) {
-      this.per.appendChild(opt('box', 'Select an exercise'))
+      this.per.appendChild(opt('box', 'Elige un ejercicio'))
       chapter.exercises.forEach(exercise => {
         const num = chapter.number + '.' + exercise.number
         this.per.appendChild(opt(num, num + ' ' + exercise.name))
       })
     } else {
-      this.per.appendChild(opt('box', 'This chapter has no exercises'))
+      this.per.appendChild(opt('box', 'Este capítulo no tiene ejercicios'))
     }
     this.fileInfo.style.display = this.runLocally.style.display = 'none'
     this.fileList.textContent = this.localFileList.textContent = ''
@@ -175,7 +189,7 @@ class CodeSandbox {
 
   parseFragment () {
     const hash = document.location.hash.slice(1)
-    let valid = /^(\d+)(?:\.(\d+.*))?$/.exec(hash)
+    let valid = /^(0|[1-9]\d?)(?:\.(\d+(?:\[3\])?))?$/.exec(hash)
     let chapter, exercise
     if (valid) {
       chapter = getChapter(Number(valid[1]))
@@ -199,11 +213,11 @@ class CodeSandbox {
 }
 
 function hasIncludes (code, include) {
-  if (!include) return code
+  if (!include) return true
 
-  const re = /(?:\s|<!--.*?-->)*<script src="([^"]*)"><\/script>/g; let m
+  const re = /<script src="([^"]*)"><\/script>/g; let m
   const found = []
-  while (m = re.exec(code)) found.push(m[1])
+  while ((m = re.exec(code))) found.push(m[1])
   return include.every(s => found.indexOf(s) > -1)
 }
 
@@ -235,4 +249,4 @@ function findExercise (id, chapter) {
   }
 }
 
-if (window.page && window.page.type == 'code') { window.codeSandbox = new CodeSandbox() }
+if (document.querySelector("#editor")) { window.codeSandbox = new CodeSandbox() }

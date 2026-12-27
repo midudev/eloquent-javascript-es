@@ -1,3 +1,5 @@
+{{meta {load_files: ["code/chapter/16_game.js", "code/levels.js", "code/stop_keys.js"], zip: "html", include: ["css/game.css"]}}}
+
 # Proyecto: Un juego de plataformas
 
 {{quote {author: "Iain Banks", title: "The Player of Games", chapter: true}
@@ -22,7 +24,7 @@ Este capítulo guiará a través de la implementación de un pequeño ((juego de
 
 {{index minimalismo, "Palef, Thomas", "Dark Blue (juego)"}}
 
-Nuestro ((juego)) estará basado aproximadamente en [Dark Blue](http://www.lessmilk.com/games/10)[ (_www.lessmilk.com/games/10_)]{if book} de Thomas Palef. Elegí ese juego porque es entretenido, minimalista y se puede construir sin mucho ((código)). Se ve así:
+Nuestro ((juego)) estará basado aproximadamente en [Dark Blue](https://www.lessmilk.com/dark-blue/)[ (_www.lessmilk.com/games/10_)]{if book} de Thomas Palef. Elegí ese juego porque es entretenido, minimalista y se puede construir sin mucho ((código)). Se ve así:
 
 {{figure {url: "img/darkblue.png", alt: "Captura de pantalla del juego 'Dark Blue', mostrando un mundo hecho de cajas de colores. Hay una caja negra que representa al jugador, de pie sobre líneas blancas en un fondo azul. Pequeñas monedas amarillas flotan en el aire, y algunas partes del fondo son rojas, representando lava."}}}
 
@@ -368,14 +370,14 @@ La cuadrícula de fondo del nivel, que nunca cambia, se dibuja una vez. Los acto
 Nuestras coordenadas y tamaños se rastrean en unidades de cuadrícula, donde un tamaño o distancia de 1 significa un bloque de cuadrícula. Al establecer tamaños de píxeles, tendremos que escalar estas coordenadas: todo en el juego sería ridículamente pequeño con un solo píxel por cuadrado. La constante `scale` indica el número de píxeles que una unidad ocupa en la pantalla.
 
 ```{includeCode: true}
-const escala = 20;
+const scale = 20;
 
 function dibujarGrid(nivel) {
   return elt("table", {
     class: "background",
-    style: `width: ${nivel.width * escala}px`
+    style: `width: ${nivel.width * scale}px`
   }, ...nivel.rows.map(fila =>
-    elt("tr", {style: `height: ${escala}px`},
+    elt("tr", {style: `height: ${scale}px`},
         ...fila.map(tipo => elt("td", {class: tipo})))
   ));
 }
@@ -613,7 +615,7 @@ State.prototype.update = function(time, keys) {
 
 El método recibe un paso de tiempo y una estructura de datos que le indica qué teclas se mantienen presionadas. Lo primero que hace es llamar al método `update` en todos los actores, produciendo un array de actores actualizados. Los actores también reciben el paso de tiempo, las teclas y el estado, para que puedan basar su actualización en esos valores. Solo el jugador realmente lee las teclas, ya que es el único actor controlado por el teclado.
 
-Si el juego ya ha terminado, no es necesario realizar más procesamiento (no se puede ganar el juego después de haber perdido, o viceversa). De lo contrario, el método prueba si el jugador está tocando lava de fondo. Si es así, se pierde el juego y hemos terminado. Finalmente, si el juego sigue en curso, verifica si algún otro actor se superpone al jugador.La superposición entre actores se detecta con la función `overlap`. Toma dos objetos actor y devuelve true cuando se tocan, lo cual sucede cuando se superponen tanto a lo largo del eje x como a lo largo del eje y.
+Si el juego ya ha terminado, no es necesario realizar más procesamiento (no se puede ganar el juego después de haber perdido, o viceversa). De lo contrario, el método prueba si el jugador está tocando lava de fondo. Si es así, se pierde el juego y hemos terminado. Finalmente, si el juego sigue en curso, verifica si algún otro actor se superpone al jugador. La superposición entre actores se detecta con la función `overlap`. Toma dos objetos actor y devuelve true cuando se tocan, lo cual sucede cuando se superponen tanto a lo largo del eje x como a lo largo del eje y.
 
 ```{includeCode: true}
 function overlap(actor1, actor2) {
@@ -758,7 +760,7 @@ function trackKeys(keys) {
 }
 ```
 
-```
+```{includeCode: true}
 const arrowKeys = trackKeys(["ArrowLeft", "ArrowRight", "ArrowUp"]);
 ```
 
@@ -836,7 +838,7 @@ async function runGame(plans, Display) {
   for (let level = 0; level < plans.length;) {
     let status = await runLevel(new Level(plans[level]),
                                 Display);
-    if (status == "ganado") level++;
+    if (status == "won") level++;
   }
   console.log("¡Has ganado!");
 }
@@ -848,7 +850,7 @@ Debido a que hicimos que `runLevel` devuelva una promesa, `runGame` puede escrib
 
 {{index juego, "conjunto de datos GAME_LEVELS"}}
 
-Hay un conjunto de planes de ((niveles)) disponibles en el enlace `GAME_LEVELS` en el [sandbox de este capítulo](https://eloquentjavascript.net/code#16)[ ([_https://eloquentjavascript.net/code#16_](https://eloquentjavascript.net/code#16))]{if book}. Esta página los alimenta a `runGame`, comenzando un juego real.
+Hay un conjunto de planes de ((niveles)) disponibles en el enlace `GAME_LEVELS` en el [sandbox de este capítulo](https://www.eloquentjavascript.es/code/#16)[ ([_https://www.eloquentjavascript.es/code/#16_](https://www.eloquentjavascript.es/code/#16))]{if book}. Esta página los alimenta a `runGame`, comenzando un juego real.
 
 ```{sandbox: null, focus: yes, lang: html, startCode: true}
 <link rel="stylesheet" href="css/game.css">
@@ -890,7 +892,7 @@ Ajusta `runGame` para implementar vidas. Haz que el jugador comience con tres vi
     for (let level = 0; level < plans.length;) {
       let status = await runLevel(new Level(plans[level]),
                                   Display);
-      if (status == "ganado") level++;
+      if (status == "won") level++;
     }
     console.log("¡Has ganado!");
   }
@@ -991,9 +993,10 @@ Cuando un monstruo toca al jugador, el efecto depende de si el jugador está sal
 
 <body>
   <script>
-    // Completa los métodos constructor, update y collide
+    // El monstruo empieza inmóvil y deja pasar al jugador.
+    // Completa el constructor, update y collide.
     class Monster {
-      constructor(pos, /* ... */) {}
+      constructor(pos) { this.pos = pos; }
 
       get type() { return "monster"; }
 
@@ -1001,9 +1004,9 @@ Cuando un monstruo toca al jugador, el efecto depende de si el jugador está sal
         return new Monster(pos.plus(new Vec(0, -1)));
       }
 
-      update(time, state) {}
+      update(time, state) { return this; }
 
-      collide(state) {}
+      collide(state) { return state; }
     }
 
     Monster.prototype.size = new Vec(1.2, 2);

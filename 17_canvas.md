@@ -547,7 +547,7 @@ Ahora podemos dibujar un personaje espejado en la posición (100,0) volteando el
 <script>
   let cx = document.querySelector("canvas").getContext("2d");
   let img = document.createElement("img");
-  img.src = "img/jugador.png";
+  img.src = "img/player.png";
   let spriteW = 24, spriteH = 30;
   img.addEventListener("load", () => {
     flipHorizontally(cx, 100 + spriteW / 2);
@@ -571,7 +571,7 @@ Los métodos `save` y `restore` en el contexto 2D del lienzo hacen este manejo d
 
 {{index "recursión de ramificación", "ejemplo de fractal", "recursión"}}
 
-La función `branch` en el siguiente ejemplo ilustra lo que puedes hacer con una función que cambia la transformación y luego llama a una función (en este caso a sí misma), que continúa dibujando con la transformación dada.Esta función dibuja una forma parecida a un árbol dibujando una línea, moviendo el centro del sistema de coordenadas al final de la línea, y llamándose a sí misma dos veces, primero rotada a la izquierda y luego rotada a la derecha. Cada llamada reduce la longitud de la rama dibujada, y la recursividad se detiene cuando la longitud desciende por debajo de 8.
+La función `branch` en el siguiente ejemplo ilustra lo que puedes hacer con una función que cambia la transformación y luego llama a una función (en este caso a sí misma), que continúa dibujando con la transformación dada. Esta función dibuja una forma parecida a un árbol dibujando una línea, moviendo el centro del sistema de coordenadas al final de la línea, y llamándose a sí misma dos veces, primero rotada a la izquierda y luego rotada a la derecha. Cada llamada reduce la longitud de la rama dibujada, y la recursividad se detiene cuando la longitud desciende por debajo de 8.
 
 ```{lang: html}
 <canvas width="600" height="300"></canvas>
@@ -939,7 +939,7 @@ if}}
 
 El ((trapecio)) (1) es más fácil de dibujar usando un recorrido. Elige coordenadas centrales adecuadas y agrega cada una de las cuatro esquinas alrededor del centro.
 
-{{index "función flipHorizontally", rotación}}
+{{index "función flipHorizontally", "rotación"}}
 
 El diamante ((diamond)) (2) se puede dibujar de forma directa, con un recorrido, o de forma interesante, con una ((transformación)) de `rotación`. Para usar la rotación, tendrás que aplicar un truco similar al que hicimos en la función `flipHorizontally`. Debido a que quieres rotar alrededor del centro de tu rectángulo y no alrededor del punto (0,0), primero debes `translate` allí, luego rotar, y luego volver a trasladar.
 

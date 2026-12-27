@@ -359,9 +359,9 @@ De manera similar, `clientWidth` y `clientHeight` te dan el tamaño del espacio 
 <script>
   let para = document.body.getElementsByTagName("p")[0];
   console.log("clientHeight:", para.clientHeight);
-  // → 19
+  // → clientHeight: 19
   console.log("offsetHeight:", para.offsetHeight);
-  // → 25
+  // → offsetHeight: 25
 </script>
 ```
 
@@ -759,13 +759,13 @@ Para encontrar el nombre de etiqueta de un elemento, usa su propiedad `nodeName`
 {{if interactive
 
 ```{lang: html, test: no}
-<h1>Heading with a <span>span</span> element.</h1>
-<p>A paragraph with <span>one</span>, <span>two</span>
-  spans.</p>
+<h1>Un título con un elemento <span>span</span>.</h1>
+<p>Un párrafo con <span>uno</span> y <span>dos</span>.</p>
 
 <script>
   function byTagName(node, tagName) {
-    // Your code here.
+    // Sustituye el array vacío por los elementos que encuentres.
+    return [];
   }
 
   console.log(byTagName(document.body, "h1").length);

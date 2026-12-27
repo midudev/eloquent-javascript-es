@@ -7,11 +7,11 @@ function scanDir(dir) {
     let full = path.resolve(dir, file), type
     if (lstatSync(full).isDirectory())
       return scanDir(full)
-    if (/\.svg$/.test(file))
+    if (file.endsWith('.svg'))
       type = "image/svg+xml"
-    else if (/\.png$/.test(file))
+    else if (file.endsWith('.png'))
       type = "image/png"
-    else if (/\.jpg$/.test(file))
+    else if (file.endsWith('.jpg'))
       type = "image/jpeg"
     else
       throw new Error("Unknown image type: " + full)

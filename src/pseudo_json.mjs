@@ -44,7 +44,7 @@ function parseValue(stream) {
 
 function parseObj(stream) {
   stream.ahead(1)
-  let obj = {}
+  let obj = Object.create(null)
   for (;;) {
     if (stream.next == 125) break
     let prop = parseWord(stream, true)
@@ -93,7 +93,7 @@ function parseWord(stream, prop) {
   let word = stream.str.slice(start, stream.pos)
   if (!word) stream.err("Expected word")
   stream.space()
-  if (/^(?:0x[\da-f]+|\d*(?:\.\d*)?(?:[eE][+\-]?\d+)?)$/i.test(word)) return JSON.parse(word)
+  if (/^(?:0x[\da-f]+|\d*(?:\.\d*)?(?:[eE][+-]?\d+)?)$/i.test(word)) return JSON.parse(word)
   if (!prop) {
     if (word == "true") return true
     if (word == "false") return false

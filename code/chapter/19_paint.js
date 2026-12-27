@@ -186,27 +186,27 @@ function rectangle(start, state, dispatch) {
 var alrededor = [{dx: -1, dy: 0}, {dx: 1, dy: 0},
                 {dx: 0, dy: -1}, {dx: 0, dy: 1}];
 
-function rellenar({x, y}, estado, despachar) {
-  let colorObjetivo = estado.imagen.pixel(x, y);
+function fill({x, y}, estado, despachar) {
+  let colorObjetivo = estado.picture.pixel(x, y);
   let dibujados = [{x, y, color: estado.color}];
   let visitados = new Set();
   for (let hecho = 0; hecho < dibujados.length; hecho++) {
     for (let {dx, dy} of alrededor) {
       let x = dibujados[hecho].x + dx, y = dibujados[hecho].y + dy;
-      if (x >= 0 && x < estado.imagen.ancho &&
-          y >= 0 && y < estado.imagen.alto &&
+      if (x >= 0 && x < estado.picture.width &&
+          y >= 0 && y < estado.picture.height &&
           !visitados.has(x + "," + y) &&
-          estado.imagen.pixel(x, y) == colorObjetivo) {
+          estado.picture.pixel(x, y) == colorObjetivo) {
         dibujados.push({x, y, color: estado.color});
         visitados.add(x + "," + y);
       }
     }
   }
-  despachar({imagen: estado.imagen.dibujar(dibujados)});
+  despachar({picture: estado.picture.draw(dibujados)});
 }
 
-function seleccionar(pos, estado, despachar) {
-  despachar({color: estado.imagen.pixel(pos.x, pos.y)});
+function pick(pos, estado, despachar) {
+  despachar({color: estado.picture.pixel(pos.x, pos.y)});
 }
 
 var SaveButton = class SaveButton {

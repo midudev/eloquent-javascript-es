@@ -1,13 +1,20 @@
-const {buildGraph} = require("./graph");
+import {buildGraph} from "./graph.js";
 
 const roads = [
-  "Alice's House-Bob's House",   "Alice's House-Cabin",
-  "Alice's House-Post Office",   "Bob's House-Town Hall",
-  "Daria's House-Ernie's House", "Daria's House-Town Hall",
-  "Ernie's House-Grete's House", "Grete's House-Farm",
-  "Grete's House-Shop",          "Marketplace-Farm",
-  "Marketplace-Post Office",     "Marketplace-Shop",
-  "Marketplace-Town Hall",       "Shop-Town Hall"
+  "Casa de Alicia-Casa de Bob",
+  "Casa de Alicia-Cabaña",
+  "Casa de Alicia-Oficina de Correos",
+  "Casa de Bob-Ayuntamiento",
+  "Casa de Daría-Casa de Ernie",
+  "Casa de Daría-Ayuntamiento",
+  "Casa de Ernie-Casa de Grete",
+  "Casa de Grete-Granja",
+  "Casa de Grete-Tienda",
+  "Plaza de Mercado-Granja",
+  "Plaza de Mercado-Oficina de Correos",
+  "Plaza de Mercado-Tienda",
+  "Plaza de Mercado-Ayuntamiento",
+  "Tienda-Ayuntamiento"
 ];
 
-exports.roadGraph = buildGraph(roads.map(r => r.split("-")));
+export const roadGraph = buildGraph(roads.map(r => r.split("-")));

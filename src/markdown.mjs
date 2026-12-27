@@ -8,7 +8,7 @@ function parseData(str) {
     args = []
   } else {
     try { args = PJSON.parse("[" + str.slice(tag[0].length) + "]") }
-    catch(_) { return null }
+    catch { return null }
   }
   return {tag: tag[1], args}
 }
@@ -24,7 +24,7 @@ function parseBlockMeta(state, startLine, endLine) {
 
   let content = state.src.slice(pos + 2, max), single
 
-  if (single = /\}\}\s*$/.exec(content)) {
+  if ((single = /\}\}\s*$/.exec(content))) {
     let data = parseData(content.slice(0, single.index))
     if (!data) return false
     let token = state.push("meta_" + data.tag, null, 0)
@@ -78,7 +78,7 @@ function parseBlockTable(state, startLine, endLine) {
   for (let i = 0; i < lines.length; i++) {
     state.push("tr_open", "tr", 1).map = [startLine + i, startLine + i + 1]
     let m, content = /((?:[^`|]|`.*?`)+)\|?/g
-    while (m = content.exec(lines[i])) {
+    while ((m = content.exec(lines[i]))) {
       state.push("td_open", "td", 1).map = [startLine + i, startLine + i + 1]
       let inline = state.push("inline", "", 0)
       inline.content = m[1].trim()
@@ -156,7 +156,7 @@ function parseIndexTerm(state, silent) {
   return true
 }
 
-let TERMINATOR_RE = /[\n!#$%&*+\-:<=>@\[\\\]^_`{}~]|\(\(/
+let TERMINATOR_RE = /[\n!#$%&*+\-:<=>@[\\\]^_`{}~]|\(\(/
 
 function newText(state, silent) {
   let len = state.src.slice(state.pos, state.posMax).search(TERMINATOR_RE)

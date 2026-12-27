@@ -1,2 +1,2 @@
-import "./ejs.mjs"
+export {activateCode} from "./ejs.mjs"
 import "./code.mjs"

@@ -560,7 +560,7 @@ La cadena que pasas a `Symbol` se incluye cuando la conviertes en una cadena y p
 
 Ser tanto únicos como utilizables como nombres de propiedades hace que los símbolos sean adecuados para definir interfaces que pueden convivir pacíficamente junto a otras propiedades, independientemente de cuáles sean sus nombres.
 
-```{includeCode: "líneas_superiores: 1"}
+```{includeCode: "top_lines: 1"}
 const longitud = Symbol("longitud");
 Array.prototype[longitud] = 0;
 

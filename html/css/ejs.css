@@ -1,15 +1,17 @@
 @font-face {
   font-family: 'Cinzel';
   font-style: normal;
+  font-display: swap;
   font-weight: 700;
-  src: local('Cinzel-Bold'), url(../font/cinzel_bold.woff) format('woff');
+  src: local('Cinzel-Bold'), url(../font/cinzel_bold.woff2) format('woff2'), url(../font/cinzel_bold.woff) format('woff');
 }
 
 @font-face {
   font-family: 'PT Mono';
   font-style: normal;
+  font-display: swap;
   font-weight: 400;
-  src: local('PT Mono'), local('PTMono-Regular'), url(../font/pt_mono.woff) format('woff');
+  src: local('PT Mono'), local('PTMono-Regular'), url(../font/pt_mono.woff2) format('woff2'), url(../font/pt_mono.woff) format('woff');
 }
 
 html, body { 
@@ -33,36 +35,94 @@ article {
   overflow-wrap: break-word;
 }
 
-nav {
-  display: block;
-  height: 0;
-  text-align: right;
+.chapter-nav, .chapter-footer, .sections, .reading {
+  font: 1rem/1.5 system-ui, sans-serif;
 }
-
-nav a {
-  font-size: 80%;
-  color: #aaa !important;
-  text-decoration: none !important;
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1em;
+  margin-bottom: 1.8rem;
 }
-
-nav button {
+.chapter-nav a:first-child { margin-right: auto }
+.chapter-nav a, .chapter-footer a, summary { padding: .5em 0 }
+.chapter-footer {
+  display: grid;
+  border-top: 1px solid #ccc;
+  margin-top: 3rem;
+  padding-top: 1rem;
+}
+.chapter-nav button {
   background: transparent;
-  color: #aaa;
-  border: none;
+  color: #345;
+  border: 1px solid;
+  border-radius: 50%;
+  font: inherit;
+  width: 2em;
+  height: 2em;
   cursor: pointer;
 }
-
-nav button.help {
-  display: none;
+button.help { display: none }
+.sections { margin: 0 0 1.5rem; color: #345 }
+.sections ul { margin: 0; padding-left: 1.2em }
+.sections a { display: inline-block; padding: .25em 0 }
+:focus-visible { outline: 2px solid #176283; outline-offset: 3px }
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2em 3em;
+  max-width: 57em;
+}
+.home > * { min-width: 0 }
+.home footer { grid-column: 1 / -1; font-size: 85%; border-top: 1px solid #ccc }
+.home :is(h2, p) { margin-right: 0; padding-right: 0 }
+.home h1 { margin-bottom: .2em }
+.home .edition { margin-top: 0; font-size: 90%; color: #444 }
+.home img {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24em;
+  height: auto;
+  border: 1px solid black;
+  box-shadow: 4px 4px 7px #0005;
+}
+.home .part { float: right; color: #555; font-size: 80%; margin-left: .5em }
+.toc li:first-child:before { display: none }
+.home li, .exercise-list li { margin-bottom: .25em }
+.home ul, .exercise-list, .exercise-list ul { padding-left: 1.25em }
+.workshop { max-width: 50em }
+.workshop #editor { min-height: 5em }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75em; font: 1rem system-ui, sans-serif }
+.controls label { min-width: 0; display: grid; gap: .3em }
+.controls select, .workshop button { font: 1rem system-ui, sans-serif; min-height: 2.5em; max-width: 100%; min-width: 0 }
+.workshop button { cursor: pointer }
+.workshop button:disabled { cursor: default }
+.workshop .editor-wrap { margin-left: 0 }
+.exercise-list > li { margin-bottom: 1em }
+.exercise-list ul { margin-top: .35em }
+@media (max-width: 950px) {
+  .home { display: block; max-width: 35em }
+  .home img { max-width: min(100%, 16em) }
+}
+@media (max-width: 600px) {
+  article { padding-top: 1em }
+  .chapter-nav { gap: .5em; font-size: .9rem }
+  .home .part { float: none; display: block; margin: 0 }
+  .home .toc li:has(.part)::before { top: 1.35em }
+  .controls label { width: 100% }
+  article > table { display: block; max-width: 100%; overflow-x: auto; margin: 0 }
+  pre.snippet { padding-left: 0 }
 }
 
-div.popup {
+dialog.popup {
   position: fixed;
   left: 0; right: 0; top: 0; bottom: 0;
   border-radius: 3px;
   max-width: min(35rem, 90%);
   height: fit-content;
-  box-sizing: content-box;
+  box-sizing: border-box;
+  z-index: 5;
   margin: auto;
   border: 1px solid #4ab;
   padding: 0 1.5em 1em;
@@ -70,10 +130,12 @@ div.popup {
   max-height: 90%;
   overflow-y: auto;
   overflow-x: hidden;
-  outline: 1000px solid #ffffffbb;
+  font: inherit;
 }
 
-div.popup kbd {
+dialog.popup::backdrop { background: #ffffffbb }
+dialog.popup button { margin-top: 1em; cursor: pointer; font: 1rem system-ui; padding: .5em 1em }
+dialog.popup kbd {
   font-weight: bold;
   font-family: 'PT Mono', monospace;
   font-size: 18px;
@@ -93,14 +155,14 @@ pre {
   color: black;
 }
 
-pre[data-language=javascript] {
+pre[data-language="javascript"], pre[data-language="html"] {
   cursor: pointer;
 }
 
 p:hover a.p_ident:after, pre:hover a.c_ident:after, h2:hover a.h_ident:after, h3:hover a.i_ident:after {
   content: "¶";
   font-family: 'Cinzel', Georgia, serif;
-  color: #888;
+  color: #555;
   font-size: 17px;
   position: absolute;
   right: -10px;
@@ -134,6 +196,7 @@ h1, h2, h3 {
 }
 
 h1 {
+  text-wrap: balance;
   font-size: 130%;
 }
 h2 {
@@ -158,6 +221,11 @@ pre.snippet, p, h2, h3 {
 a, a:visited, a:active {
   text-decoration: none;
   color: #467;
+}
+
+p a:not([class]), .home footer a, .workshop > a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
 
 a:hover {
@@ -193,7 +261,7 @@ ol li p {
 
 .chap_num {
   font-size: 60%;
-  color: #aaa;
+  color: #555;
   margin-top: -.7em;
   display: block;
 }
@@ -244,20 +312,28 @@ blockquote footer:before {
   border-bottom: 1px solid #4ab;
 }
 
+.editor-wrap > .cm-editor { margin-right: 1em }
+.editor-wrap:has(.editor-controls) { min-height: 88px }
+
 .editor-controls {
   position: absolute;
   display: flex;
   flex-direction: column;
   top: -3px;
-  right: -15px;
+  right: -16px;
+  gap: 2px;
 }
 
 .editor-controls button {
-  color: #888;
+  cursor: pointer;
+  color: #444;
   font-size: 16px;
-  background: transparent;
+  background: white;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: none;
+  border: 1px solid #b5c8ce;
+  border-radius: 4px;
 }
 
 .sandbox-output {
@@ -289,15 +365,17 @@ blockquote footer:before {
   white-space: pre-wrap;
 }
 
-.sandbox-output-error { color: red; }
-.sandbox-output-warn { color: orange; }
+.sandbox-output-error { color: #b00; }
+.sandbox-output-warn { color: #853d00; }
 
 .sandbox-output-etc {
-  color: #1a1;
+  color: #165a16;
   background: #dfd;
   cursor: pointer;
   border-radius: 5px;
   padding: 0 1px;
+  border: none;
+  font: inherit;
 }
 
 .sandbox-output-prop {
@@ -331,8 +409,8 @@ blockquote footer:before {
 .tok-typeName {color: #072}
 .tok-comment {color: #740}
 .tok-string, .sandbox-output-string {color: #700}
-.tok-string2 {color: #c40}
-.tok-invalid {color: #f00}
+.tok-string2 {color: #a30}
+.tok-invalid {color: #b00}
 .tok-meta {color: #555}
 
 .cm-editor {
@@ -359,7 +437,7 @@ blockquote footer:before {
 .cm-editor .cm-lineNumbers {
   padding: .5em 3px 0 0;
   min-width: 20px;
-  color: #4ab;
+  color: #286378;
   font-size: 60%;
 }
 
@@ -425,12 +503,14 @@ span.keyname { font-variant: small-caps }
 }
 
 figure img {
+  box-sizing: border-box;
+  height: auto;
   max-width: 100%;
 }
 
 details.solution { color: #156 }
 details summary { cursor: pointer }
-details[open] summary { display: none }
+details.solution[open] summary { text-decoration: underline }
 
 td {
   vertical-align: top;

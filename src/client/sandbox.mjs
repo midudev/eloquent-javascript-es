@@ -1,10 +1,11 @@
+import squareWorker from "../../code/squareworker.js" with {type: "text"}
 import {parse} from "acorn"
 import * as walk from "acorn-walk"
 
 function parseStack(stack) {
   let found = [], m
   let re = /([\w$]*)@(.*?):(\d+)|\bat (?:([^\s(]+) \()?(.*?):(\d+)/g
-  while (m = re.exec(stack)) {
+  while ((m = re.exec(stack))) {
     let fn = m[1] || m[4] || null
     let file = m[2] || m[5] || null
     if (fn && /sandbox/i.test(fn)) break
@@ -16,38 +17,15 @@ function frameString(frame) {
   return "line " + frame.line + (frame.fn ? " in function " + frame.fn : "")
 }
 
-export class Sandbox {
-  static async create(options) {
-    this.emptyPath = options.emptyPath || "./"
-    let frame = document.createElement("iframe")
-    frame.src = this.emptyPath + "empty.html"
-    if (options.place) {
-      options.place(frame)
-    } else {
-      frame.style.height = "0px"
-      frame.style.border = "none"
-      document.body.appendChild(frame)
-    }
-    await awaitEvent(frame, "load")
-
-    let box = new Sandbox(frame)
-    let scripts = (options.loadFiles || []).map(file => {
-      let script = box.win.document.createElement("script")
-      script.src = file
-      box.win.document.body.appendChild(script)
-      return awaitEvent(script, "load")
-    })
-    await Promise.all(scripts)
-    return box
-  }
-
-  constructor(frame) {
+class Sandbox {
+  constructor(port) {
+    this.port = port
+    this.win = window
     this.startedAt = null
     this.extraSecs = 2
     this.output = null
     this.handleDeps = true
 
-    this.callbacks = {}
     // Used to cancel existing events when new code is loaded
     this.timeouts = []; this.intervals = []; this.frames = []
     this.framePos = 0
@@ -55,27 +33,14 @@ export class Sandbox {
     // Loaded CommonJS modules
     this.loaded = new Cached(name => resolved.compute(name).then(({name, code}) => this.evalModule(name, code)))
 
-    this.frame = frame
-    this.win = frame.contentWindow
     this.setupEnv()
-
-    const resize = () => {
-      if (this.frame.style.display != "none") this.resizeFrame()
-    }
-    this.frame.addEventListener("load", resize)
-    let resizeTimeout = null
-    const scheduleResize = () => {
-      this.win.clearTimeout(resizeTimeout)
-      this.win.__setTimeout(resize, 200)
-    }
-    this.win.addEventListener("keydown", scheduleResize)
-    this.win.addEventListener("mousedown", scheduleResize)
+    new ResizeObserver(() => this.resizeFrame()).observe(document.documentElement)
   }
 
   async run(code, output) {
     if (output) this.output = output
     this.startedAt = Date.now()
-    this.extraSecs = typeof code == "string" && /promtDirection/.test(code) ? 0.1 : 2
+    this.extraSecs = typeof code == "string" && /promptDirection/.test(code) ? 0.1 : 2
     this.win.__c = 0
     return this.prepare(code).then(code => this.sandbox_run(code)).catch(err => this.error(err))
   }
@@ -93,7 +58,7 @@ export class Sandbox {
   }
 
   evalModule(name, code) {
-    if (/\.json$/.test(name))
+    if (name.endsWith('.json'))
       return this.loaded.store(name, {exports: JSON.parse(code)})
 
     let work = findDeps(code).map(dep => this.loaded.compute(resolveRelative(name, dep)))
@@ -112,53 +77,22 @@ export class Sandbox {
     return this.loaded.get(found.name).exports
   }
 
-  async setHTML(code, output) {
+  async setHTML(code) {
     this.clearEvents()
-    let loc = String(this.win.document.location)
-    if (loc != String(document.location) && !/\/empty\.html$/.test(loc)) {
-      this.frame.src = this.emptyPath + "empty.html"
-      await avaitEvent(this.frame, "load")
-      this.setupEnv()
-      return this.setHTML(code, output)
-    }
-
-    let scriptTags = [], sandbox = this, doc = this.win.document
-    this.frame.style.display = "block"
-    let scriptRE = /<script\b[^>]*?(?:\bsrc\s*=\s*('[^']+'|"[^"]+"|[^\s>]+)[^>]*)?>([\s\S]*?)<\/script>/g
-    doc.documentElement.innerHTML = code.replace(scriptRE, function(_, src, content) {
-      let tag = doc.createElement("script")
-      if (src) {
-        if (/["']/.test(src.charAt(0))) src = src.slice(1, src.length - 1)
-        tag.src = src
+    document.documentElement.innerHTML = code
+    for (const inert of document.querySelectorAll('script')) {
+      const script = document.createElement('script')
+      this.startedAt = Date.now()
+      this.extraSecs = 2
+      this.win.__c = 0
+      if (inert.src) {
+        await loadScript(inert.src)
       } else {
-        tag.text = preprocess(content, sandbox).code
+        script.text = preprocess(inert.textContent, this).code
+        inert.replaceWith(script)
       }
-      scriptTags.push(tag)
-      return ""
-    })
-
-    this.frame.style.height = "80px"
+    }
     this.resizeFrame()
-    if (output) this.output = output
-
-    for (let tag of scriptTags) {
-      sandbox.startedAt = Date.now()
-      sandbox.extraSecs = 2
-      sandbox.win.__c = 0
-      if (tag.src) {
-        doc.body.appendChild(tag)
-        await awaitEvent(tag, "load")
-      } else {
-        await new Promise(ok => {
-          let id = randomID()
-          sandbox.callbacks[id] = () => { delete sandbox.callbacks[id]; ok() }
-          tag.text += "\n;__sandbox.callbacks['" + id + "']();"
-          doc.body.appendChild(tag)
-        })
-      }
-    }
-
-    if (scriptTags.length || doc.querySelector("img")) setTimeout(() => sandbox.resizeFrame(), 100)
   }
 
   setupEnv() {
@@ -219,40 +153,33 @@ export class Sandbox {
   }
 
   resizeFrame() {
-    this.frame.style.height = Math.max(80, Math.min(this.win.document.documentElement.offsetHeight + 2, 500)) + "px"
-    let box = this.frame.getBoundingClientRect()
-    if (box.bottom > box.top && box.top >= 0 && box.top < window.innerHeight && box.bottom > window.innerHeight) {
-      window.scrollBy(0, Math.min(box.top, box.bottom - window.innerHeight))
-    }
+    const height = document.body.children.length || document.body.textContent.trim() ? document.documentElement.offsetHeight : 0
+    this.port.postMessage({type: 'resize', height: height ? height + 2 : 0})
   }
 
   tick() {
     let now = Date.now()
     if (this.startedAt == null) this.startedAt = now
     if (now < this.startedAt + this.extraSecs * 1000) return
-    let bail = confirm("This code has been running for " + this.extraSecs + " seconds. Abort it?")
-    this.startedAt += Date.now() - now
-    this.extraSecs += Math.max(this.extraSecs, 8)
-    if (bail) throw new Error("Aborted")
+    throw new Error("Se ha detenido el bucle porque tarda demasiado.")
   }
 
   out(type, args) {
     if (this.output) this.output.out(type, args)
-    else console[type].apply(console, args)
   }
 
   error(exception) {
     if (!this.output) throw exception
-    let stack = parseStack(exception.stack)
+    let stack = parseStack(exception?.stack || "")
     this.output.out("error", [String(exception) + (stack.length ? " (" + frameString(stack[0]) + ")" : "")])
-    if (stack.length > 1) {
+    if (stack.length > 1 && this.output.div.lastChild) {
       this.output.div.lastChild.appendChild(document.createTextNode(" "))
       let mark = this.output.div.lastChild.appendChild(document.createElement("span"))
-      mark.innerHTML = "…"
+      mark.textContent = "…"
       mark.className = "sandbox-output-etc"
       mark.addEventListener("click", () => {
         mark.className = ""
-        mark.innerHTML = "\n called from " + stack.slice(1).map(frameString).join("\n called from ")
+        mark.textContent = "\n llamada desde " + stack.slice(1).map(frameString).join("\n llamada desde ")
       })
     }
   }
@@ -277,18 +204,19 @@ function preprocess(code, sandbox) {
     return {code, dependencies: []}
   }
 
-  if (!/\n$/.test(code)) code += "\n"
+  if (!code.endsWith('\n')) code += "\n"
   let strict = /^(\s|\/\/.*)*["']use strict['"]/.test(code), ast
   try { ast = parse(code, {sourceType: detectSourceType(code), ecmaVersion: "latest"}) }
-  catch(e) { return {code, dependencies: []} }
+  catch { return {code, dependencies: []} }
   let patches = []
-  let backJump = ";if (++__c % 1000 === 0) __sandbox.tick();"
+  // Check before the loop body so that an early continue is counted too.
+  let check = "if (++__c % 1000 === 0) __sandbox.tick();"
   function loop(node) {
     if (node.body.type == "BlockStatement") {
-      patches.push({from: node.body.end - 1, text: backJump})
+      patches.push({from: node.body.start + 1, text: check})
     } else {
-      patches.push({from: node.body.start, text: "{"},
-                   {from: node.body.end, text: backJump + "}"})
+      patches.push({from: node.body.start, text: "{" + check},
+                   {from: node.body.end, text: "}"})
     }
   }
   let dependencies = []
@@ -296,6 +224,7 @@ function preprocess(code, sandbox) {
   walk.simple(ast, {
     ForStatement: loop,
     ForInStatement: loop,
+    ForOfStatement: loop,
     WhileStatement: loop,
     DoWhileStatement: loop,
     CallExpression(node) {
@@ -411,8 +340,8 @@ function randomID() {
 
 function findDeps(code) {
   let deps = [], ast
-  try { ast = parse(code) }
-  catch(e) { return deps }
+  try { ast = parse(code, {ecmaVersion: "latest"}) }
+  catch { return deps }
   walk.simple(ast, {
     CallExpression(node) {
       if (node.callee.type == "Identifier" && node.callee.name == "require" &&
@@ -426,10 +355,10 @@ function findDeps(code) {
 
 function resolveRelative(base, path) {
   if (!/\.\.?\//.test(path)) return path
-  base = base.replace(/[^\/]+$/, "")
+  base = base.replace(/[^/]+$/, "")
   let m
-  while (m = /^\.(\.)?\//.exec(path)) {
-    if (m[1]) base = base.replace(/\/[^\/]+\/$/, "/")
+  while ((m = /^\.(\.)?\//.exec(path))) {
+    if (m[1]) base = base.replace(/\/[^/]+\/$/, "/")
     path = path.slice(m[0].length)
   }
   return base + path
@@ -464,20 +393,46 @@ const resolved = new Cached(name => fetch("https://unpkg.com/" + name.replace(/\
   return known || resp.text().then(code => resolved.store(found, {name: found, code}))
 }))
 
-Sandbox.Output = class {
-  constructor(div) { this.div = div }
-
-  clear() {
-    let clone = this.div.cloneNode(false)
-    this.div.parentNode.replaceChild(clone, this.div)
-    this.div = clone
+class Output {
+  constructor(port, id) {
+    this.port = port
+    this.id = id
+    this.div = document.createElement('div')
+    this.actions = new Map()
+    this.observer = new MutationObserver(changes => {
+      const dirty = new Set()
+      for (const change of changes) {
+        if (change.target === this.div) {
+          for (const node of change.addedNodes) dirty.add(node)
+        } else {
+          let node = change.target
+          while (node && node.parentNode !== this.div) node = node.parentNode
+          if (node) dirty.add(node)
+        }
+      }
+      for (const line of dirty) {
+        const index = Array.prototype.indexOf.call(this.div.childNodes, line)
+        this.port.postMessage({type: 'line', id, index, line: this.serialize(line)})
+      }
+    })
+    this.observer.observe(this.div, {subtree: true, childList: true})
   }
 
-  get empty() {
-    return !this.div.firstChild
+  serialize(node) {
+    if (node.nodeType === 3) return node.textContent
+    const line = {tag: node.nodeName, style: node.className,
+                  children: Array.from(node.childNodes, child => this.serialize(child))}
+    if (node.className === 'sandbox-output-etc') {
+      line.action = this.actions.size
+      this.actions.set(line.action, node)
+    }
+    return line
   }
+
+  get empty() { return !this.div.firstChild }
 
   out(type, args) {
+    if (this.div.childElementCount >= 1000) return
     let wrap = document.createElement("pre")
     wrap.className = "sandbox-output-" + type
     for (let i = 0; i < args.length; ++i) {
@@ -584,7 +539,7 @@ function representSimpleObj(val, space) {
       wrap.appendChild(span("prop", prop + ": "))
       wrap.appendChild(next)
     }
-  } catch (e) {
+  } catch {
     wrap.appendChild(document.createTextNode("…"))
   }
   wrap.appendChild(document.createTextNode("}"))
@@ -613,12 +568,77 @@ function expandObj(node, type, val) {
   node.parentNode.replaceChild(wrap, node)
 }
 
-function awaitEvent(target, event) {
-  return new Promise(accept => {
-    let done = () => {
-      target.removeEventListener(event, done)
-      accept()
-    }
-    target.addEventListener(event, done)
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.onload = resolve
+    script.onerror = () => reject(new Error('No se pudo cargar ' + src))
+    script.src = src
+    document.head.append(script)
   })
 }
+
+// Opaque frames have no access to the reader's storage. Keep the Web
+// Storage examples functional within the lifetime of this environment.
+function memoryStorage() {
+  const values = new Map()
+  return {
+    get length() { return values.size },
+    key: i => Array.from(values.keys())[i] ?? null,
+    getItem: key => values.get(String(key)) ?? null,
+    setItem(key, value) { values.set(String(key), String(value)) },
+    removeItem(key) { values.delete(String(key)) },
+    clear() { values.clear() }
+  }
+}
+
+async function start({source, origin, ports, data}) {
+  if (source !== parent || parent === window || window.origin !== 'null' ||
+      origin !== location.origin || !ports[0]) return
+  removeEventListener('message', start)
+  const port = ports[0]
+  const report = error => port.postMessage({type: 'error', message: String(error)})
+  try {
+    for (const key of ['localStorage', 'sessionStorage'])
+      Object.defineProperty(window, key, {value: memoryStorage()})
+    // Dedicated workers in an opaque origin must use a blob URL.
+    const NativeWorker = window.Worker
+    window.Worker = class extends NativeWorker {
+      constructor(url, options) {
+        if (url !== 'code/squareworker.js') {
+          super(url, options)
+          return
+        }
+        const src = URL.createObjectURL(new Blob([squareWorker], {type: 'text/javascript'}))
+        try { super(src, options) } finally { URL.revokeObjectURL(src) }
+      }
+    }
+    const box = new Sandbox(port)
+    for (const file of data.loadFiles || []) await loadScript(file)
+    if (data.initialHTML) document.documentElement.innerHTML = data.initialHTML
+    port.onmessage = async ({data}) => {
+      if (data.action != null) {
+        box.output?.actions.get(data.action)?.click()
+        return
+      }
+      box.output?.observer.disconnect()
+      const output = box.output = new Output(port, data.id)
+      try {
+        if (data.html) {
+          await box.setHTML(data.code)
+          if (data.focus) window.focus()
+        } else {
+          const value = await box.run(data.code, output)
+          if (data.expression && value != null && output.empty) box.out('log', [value])
+        }
+      } catch (error) {
+        report(error)
+      }
+    }
+    port.postMessage({type: 'ready'})
+  } catch (error) {
+    report(error)
+  }
+}
+
+addEventListener('message', start)

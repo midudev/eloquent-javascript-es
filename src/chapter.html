@@ -1,48 +1,33 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <<if $in.seo>>
-    <title><<t $in.seo.title>></title>
-    <meta name="description" content="<<t $in.seo.description>>">
-    <meta property="og:title" content="<<t $in.seo.title>>">
-    <meta property="og:description" content="<<t $in.seo.description>>">
-    <meta property="og:image" content="https://www.eloquentjavascript.es/og.jpg">
-    <meta property="og:url" content="https://www.eloquentjavascript.es/<<t $in.file>>.html">
-    <script type="application/ld+json"><<h $in.seo.json>></script>
-  <<else>>
-    <title><<t $in.title>> :: Eloquent JavaScript</title>
-  <</if>>
-  <<if $in.page && $in.page.type == "chapter">>
-    <link rel="canonical" href="https://www.eloquentjavascript.es/<<t $in.file>>.html">
-  <</if>>
-  <link rel=stylesheet href="css/ejs.css">
-  <<if $in.page>>
-    <script>
-      var page = <<h JSON.stringify($in.page)>>
-    </script>
-  <</if>>
+  <<h $in.head>>
+  <script type="module" src="/reader.js"></script>
 </head>
-
-<article>
-<nav>
-  <<if $in.prev_link>><a href="<<t $in.prev_link>>.html" title="previous chapter" aria-label="previous chapter">◂</a> <</if>>
-  <a href="index.html" title="cover" aria-label="cover">●</a>
-  <<if $in.next_link>> <a href="<<t $in.next_link>>.html" title="next chapter" aria-label="next chapter">▸</a><</if>>
-  &nbsp;<button class=help title="help" aria-label="help"><strong>?</strong></button>
+<body>
+<main>
+<article data-files="<<t JSON.stringify($in.page.load_files || [])>>">
+<nav aria-label="Navegación del libro" class="chapter-nav">
+  <a href="/">Índice del libro</a>
+  <<if $in.prev_link>><a rel="prev" href="<<t $in.prev_link>>.html" aria-label="Capítulo anterior">◂ Anterior</a><</if>>
+  <<if $in.next_link>><a rel="next" href="<<t $in.next_link>>.html" aria-label="Capítulo siguiente">Siguiente ▸</a><</if>>
+  <button class="help" type="button" title="Ayuda del editor" aria-label="Ayuda del editor">?</button>
 </nav>
 
-<h1<<if $in.id>> id="<<t $in.id>>"<</if>>><<if $in.chap_num>><span class=chap_num>Chapter <<t $in.chap_num>></span><</if>><<t $in.title>></h1>
-
+<h1<<if $in.id>> id="<<t $in.id>>"<</if>>><<if $in.page.number>><span class="chap_num">Capítulo <<t $in.page.number>> </span><</if>><<t $in.title>></h1>
+<details class="sections">
+  <summary>En este capítulo</summary>
+  <ul><<h $in.sections>></ul>
+</details>
 <<h $in.content>>
 
-<nav>
-  <<if $in.prev_link>><a href="<<t $in.prev_link>>.html" title="previous chapter" aria-label="previous chapter">◂</a> <</if>>
-  <a href="index.html" title="cover" aria-label="cover">●</a>
-  <<if $in.next_link>> <a href="<<t $in.next_link>>.html" title="next chapter" aria-label="next chapter">▸</a><</if>>
-  &nbsp;<button class=help title="help" aria-label="help"><strong>?</strong></button>
+<nav class="chapter-footer" aria-label="Continuar leyendo">
+  <a href="/code/#<<t $in.page.number>>"><<t $in.editorLabel>></a>
+  <<if $in.next_link>><a rel="next" href="<<t $in.next_link>>.html">Siguiente capítulo · <<t $in.nextTitle>> ▸</a><</if>>
+  <<if $in.prev_link>><a rel="prev" href="<<t $in.prev_link>>.html">◂ Capítulo anterior · <<t $in.prevTitle>></a><</if>>
+  <a href="/">Volver al índice de Eloquent JavaScript</a>
 </nav>
 </article>
-
-<script src="ejs.js"></script>
+</main>
+</body>
+</html>

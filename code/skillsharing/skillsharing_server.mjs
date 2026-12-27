@@ -8,12 +8,19 @@ function notFound(request, response) {
 
 class SkillShareServer {
   constructor(talks) {
-    this.talks = talks;
+    this.talks = Object.assign(Object.create(null), talks);
     this.version = 0;
     this.waiting = [];
 
     let fileServer = serveStatic("./public");
     this.server = createServer((request, response) => {
+      let host = request.headers.host;
+      let origin = request.headers.origin;
+      if (!["localhost:8000", "127.0.0.1:8000"].includes(host) ||
+          (origin && origin != "http://" + host)) {
+        response.writeHead(403);
+        return response.end();
+      }
       serveFromRouter(this, request, response, () => {
         fileServer(request, response,
                    () => notFound(request, response));
@@ -21,7 +28,7 @@ class SkillShareServer {
     });
   }
   start(port) {
-    this.server.listen(port);
+    this.server.listen(port, "127.0.0.1");
   }
   stop() {
     this.server.close();
@@ -38,7 +45,9 @@ async function serveFromRouter(server, request,
   let resolved = await router.resolve(request, server)
     .catch(error => {
       if (error.status != null) return error;
-      return {body: String(error), status: 500};
+      if (error instanceof SyntaxError || error instanceof URIError)
+        return {body: "Solicitud no válida", status: 400};
+      return {body: "Error del servidor", status: 500};
     });
   if (!resolved) return next();
   let {body, status = 200, headers = defaultHeaders} =
@@ -47,7 +56,7 @@ async function serveFromRouter(server, request,
   response.end(body);
 }
 
-const talkPath = /^\/charlas\/([^\/]+)$/;
+const talkPath = /^\/talks\/([^\/]+)$/;
 
 router.add("GET", talkPath, async (server, title) => {
   if (Object.hasOwn(server.talks, title)) {
@@ -66,7 +75,22 @@ router.add("DELETE", talkPath, async (server, title) => {
   return {status: 204};
 });
 
-import {json as readJSON} from "node:stream/consumers"
+import {json} from "node:stream/consumers";
+
+function readJSON(request) {
+  async function* chunks() {
+    let size = 0;
+    for await (let chunk of request.iterator({destroyOnReturn: false})) {
+      size += chunk.length;
+      if (size > 65536) {
+        request.resume();
+        throw {status: 413, body: "Mensaje demasiado grande"};
+      }
+      yield chunk;
+    }
+  }
+  return json(chunks());
+}
 
 router.add("PUT", talkPath,
            async (server, title, request) => {
@@ -94,7 +118,9 @@ router.add("POST", /^\/talks\/([^\/]+)\/comments$/,
       typeof comment.message != "string") {
     return {status: 400, body: "Datos de comentario incorrectos"};
   } else if (Object.hasOwn(server.talks, title)) {
-    server.talks[title].comments.push(comment);
+    server.talks[title].comments.push({
+      author: comment.author, message: comment.message
+    });
     server.updated();
     return {status: 204};
   } else {
@@ -121,7 +147,7 @@ router.add("GET", /^\/talks$/, async (server, request) => {
   } else if (!wait) {
     return {status: 304};
   } else {
-    return server.waitForChanges(Number(wait[1]));
+    return server.waitForChanges(Math.min(90, Number(wait[1])));
   }
 });
 

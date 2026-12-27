@@ -16,7 +16,7 @@ for (let chapter of chapters) {
   let title = /<h1.*?>(.*?)<\/h1>/.exec(text)[1]
   toc += `        <li><a href="${base}">${esc(title)}</a>
           <ol>\n`
-  for (let match; match = section.exec(text);)
+  for (let match of text.matchAll(section))
     toc += `            <li><a href="${base}#${match[1]}">${esc(match[2])}</a></li>\n`
   toc += `         </ol>
         </li>\n`

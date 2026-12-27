@@ -123,7 +123,7 @@ console.log(dateTime.test("30-ene-2003 15:20"));
 
 {{index ["carácter de barra invertida", "en expresiones regulares"]}}
 
-¡Eso se ve completamente horrible, ¿verdad? La mitad son barras invertidas, produciendo un ruido de fondo que dificulta identificar el ((patrón)) expresado. Veremos una versión ligeramente mejorada de esta expresión [más adelante](regexp#date_regexp_counted).
+¡Eso se ve completamente horrible, ¿verdad? La mitad son barras invertidas, produciendo un ruido de fondo que dificulta identificar el ((patrón)) expresado. Veremos una versión mejorada de este [patrón de fecha y hora](regexp#date_regexp_counted).
 
 {{index [escape, "en regexps"], "expresión regular", conjunto}}
 
@@ -331,9 +331,9 @@ También puedes crear un objeto para un momento específico.
 
 ```
 console.log(new Date(2009, 11, 9));
-// → Mié Dec 09 2009 00:00:00 GMT+0100 (CET)
+// → Wed Dec 09 2009 00:00:00 GMT+0100 (CET)
 console.log(new Date(2009, 11, 9, 12, 59, 59, 999));
-// → Mié Dec 09 2009 12:59:59 GMT+0100 (CET)
+// → Wed Dec 09 2009 12:59:59 GMT+0100 (CET)
 ```
 
 {{index "Conteo basado en cero", [interfaz, "diseño"]}}
@@ -350,7 +350,7 @@ Las marcas de tiempo se almacenan como el número de milisegundos desde el comie
 console.log(new Date(2013, 11, 19).getTime());
 // → 1387407600000
 console.log(new Date(1387407600000));
-// → Jue Dec 19 2013 00:00:00 GMT+0100 (CET)
+// → Thu Dec 19 2013 00:00:00 GMT+0100 (CET)
 ```
 
 {{index "Función Date.now", "Clase Date"}}
@@ -373,7 +373,7 @@ function getDate(string) {
   return new Date(year, month - 1, day);
 }
 console.log(getDate("1-30-2003"));
-// → Jue Ene 30 2003 00:00:00 GMT+0100 (CET)
+// → Thu Jan 30 2003 00:00:00 GMT+0100 (CET)
 ```
 
 {{index destructuring, "carácter guion bajo"}}
@@ -704,9 +704,9 @@ let matches = input.matchAll(/\d+/g);
 for (let match of matches) {
   console.log("Encontrado", match[0], "en", match.index);
 }
-// → Encontrado 3 en 14
-//   Encontrado 42 en 33
-//   Encontrado 88 en 40
+// → Encontrado 3 en 15
+//   Encontrado 42 en 28
+//   Encontrado 88 en 33
 ```
 
 {{index ["expresión regular", global]}}
@@ -758,14 +758,14 @@ Dado que el formato debe procesarse ((línea)) por línea, dividir el archivo en
 ```{startCode: true}
 function parseINI(string) {
   // Comenzar con un objeto para contener los campos de nivel superior
-  let result = {};
+  let result = Object.create(null);
   let section = result;
   for (let line of string.split(/\r?\n/)) {
     let match;
     if (match = line.match(/^(\w+)=(.*)$/)) {
       section[match[1]] = match[2];
     } else if (match = line.match(/^\[(.*)\]$/)) {
-      section = result[match[1]] = {};
+      section = result[match[1]] = Object.create(null);
     } else if (!/^\s*(;|$)/.test(line)) {
       throw new Error("La línea '" + line + "' no es válida.");
     }
@@ -791,7 +791,8 @@ Hay dos tipos de líneas significativas: encabezados de sección o líneas de pr
 Observa el uso recurrente de `^` y `$` para asegurarse de que la expresión coincida con toda la línea, no solo parte de ella. Dejarlos fuera resulta en un código que funciona en su mayor parte pero se comporta de manera extraña para algunas entradas, lo que puede ser un error difícil de rastrear.
 
 {{index "instrucción if", "asignación", ["operador =", "como expresión"]}}
-```El patrón `if (match = string.match(...))` hace uso del hecho de que el valor de una expresión de ((asignación)) (`=`) es el valor asignado. A menudo no estás seguro de que tu llamada a `match` tendrá éxito, por lo que solo puedes acceder al objeto resultante dentro de una declaración `if` que comprueba esto. Para no romper la agradable cadena de formas de `else if`, asignamos el resultado de la coincidencia a un enlace y usamos inmediatamente esa asignación como la prueba para la declaración `if`.
+
+El patrón `if (match = string.match(...))` hace uso del hecho de que el valor de una expresión de ((asignación)) (`=`) es el valor asignado. A menudo no estás seguro de que tu llamada a `match` tendrá éxito, por lo que solo puedes acceder al objeto resultante dentro de una declaración `if` que comprueba esto. Para no romper la agradable cadena de formas de `else if`, asignamos el resultado de la coincidencia a un enlace y usamos inmediatamente esa asignación como la prueba para la declaración `if`.
 
 {{index ["paréntesis", "en expresiones regulares"]}}
 
@@ -847,7 +848,7 @@ Las expresiones regulares son objetos que representan patrones en cadenas. Utili
 | `/$/`       | Fin de entrada
 | `/(?=a)/`   | Una prueba de vistazo hacia adelante
 
-Una expresión regular tiene un método `test` para comprobar si una cadena dada coincide con ella. También tiene un método `exec` que, cuando se encuentra una coincidencia, devuelve un array que contiene todos los grupos coincidentes. Dicho array tiene una propiedad `index` que indica dónde empezó la coincidencia.Las cadenas tienen un método `match` para compararlas con una expresión regular y un método `search` para buscar una, devolviendo solo la posición de inicio de la coincidencia. Su método `replace` puede reemplazar coincidencias de un patrón con una cadena o función de reemplazo.
+Una expresión regular tiene un método `test` para comprobar si una cadena dada coincide con ella. También tiene un método `exec` que, cuando se encuentra una coincidencia, devuelve un array que contiene todos los grupos coincidentes. Dicho array tiene una propiedad `index` que indica dónde empezó la coincidencia. Las cadenas tienen un método `match` para compararlas con una expresión regular y un método `search` para buscar una, devolviendo solo la posición de inicio de la coincidencia. Su método `replace` puede reemplazar coincidencias de un patrón con una cadena o función de reemplazo.
 
 Las expresiones regulares pueden tener opciones, que se escriben después de la barra de cierre. La opción `i` hace que la coincidencia no distinga entre mayúsculas y minúsculas. La opción `g` hace que la expresión sea _global_, lo que, entre otras cosas, hace que el método `replace` reemplace todas las instancias en lugar de solo la primera. La opción `y` la hace persistente, lo que significa que no buscará por delante ni omitirá parte de la cadena al buscar una coincidencia. La opción `u` activa el modo Unicode, que habilita la sintaxis `\p` y soluciona varios problemas en torno al manejo de caracteres que ocupan dos unidades de código.
 
@@ -937,7 +938,7 @@ Imagina que has escrito una historia y usaste comillas simples ((single-quote ch
 Piensa en un patrón que distinga estos dos tipos de uso de comillas y crea una llamada al método `replace` que realice el reemplazo adecuado.
 
 {{if interactive
-```markdown
+```{test: no}
 let text = "'I'm the cook,' he said, 'it's my job.'";
 // Cambia esta llamada.
 console.log(text.replace(/A/g, "B"));
@@ -964,7 +965,7 @@ hint}}
 Escribe una expresión que coincida solo con los números al estilo de JavaScript. Debe admitir un signo menos _o_ más opcional delante del número, el punto decimal y la notación de exponente—`5e-3` o `1E10`—de nuevo con un signo opcional delante del exponente. También ten en cuenta que no es necesario que haya dígitos delante o después del punto, pero el número no puede ser solo un punto. Es decir, `.5` y `5.` son números de JavaScript válidos, pero un punto solitario _no_ lo es.
 
 {{if interactive
-```markdown
+```{test: no}
 // Completa esta expresión regular.
 let number = /^...$/;
 

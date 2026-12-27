@@ -416,7 +416,7 @@ A menudo querrás llamar a `preventDefault` en los controladores de eventos tác
 
 {{index scrolling, "evento scroll", "manejo de eventos"}}
 
-Cada vez que un elemento se desplaza, se dispara un evento `"scroll"`. Esto tiene varios usos, como saber qué está viendo actualmente el usuario (para desactivar animaciones fuera de la pantalla o enviar informes de vigilancia a tu malvada sede) o mostrar alguna indicación de progreso (resaltando parte de una tabla de contenidos o mostrando un número de página).El siguiente ejemplo dibuja una barra de progreso sobre el documento y la actualiza para llenarla a medida que se desplaza hacia abajo:
+Cada vez que un elemento se desplaza, se dispara un evento `"scroll"`. Esto tiene varios usos, como saber qué está viendo actualmente el usuario (para desactivar animaciones fuera de la pantalla o enviar informes de vigilancia a tu malvada sede) o mostrar alguna indicación de progreso (resaltando parte de una tabla de contenidos o mostrando un número de página). El siguiente ejemplo dibuja una barra de progreso sobre el documento y la actualiza para llenarla a medida que se desplaza hacia abajo:
 
 ```{lang: html}
 <style>
@@ -725,7 +725,6 @@ Hay varias aproximaciones posibles aquí. Puedes hacer tu solución tan simple o
   }
 </style>
 
-```html
 <script>
   // Tu código aquí.
 </script>

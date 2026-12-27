@@ -1,4 +1,4 @@
-import {EditorView, keymap, lineNumbers} from "@codemirror/view"
+import {EditorView, lineNumbers} from "@codemirror/view"
 import {EditorState, Compartment} from "@codemirror/state"
 import {minimalSetup} from "codemirror"
 import {html} from "@codemirror/lang-html"
@@ -18,7 +18,8 @@ export function createState(code, mode, extensions = []) {
       syntaxHighlighting(classHighlighter),
       bracketMatching(),
       lineNumbers(),
-      EditorView.contentAttributes.of({"aria-label": "Code editor"})
+      EditorView.lineWrapping,
+      EditorView.contentAttributes.of({"aria-label": "Editor de código", tabindex: "0"})
     ]
   })
 }

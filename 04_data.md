@@ -22,7 +22,7 @@ El capítulo trabajará a través de un ejemplo de programación más o menos re
 
 {{if libro
 
-El ((sandbox)) en línea para el libro ([_https://eloquentjavascript.net/code_](https://eloquentjavascript.net/code)) ofrece una forma de ejecutar código en el contexto de un capítulo en particular. Si decides trabajar a través de los ejemplos en otro entorno, asegúrate de descargar primero el código completo de este capítulo desde la página del sandbox.
+El [editor de código del libro](https://www.eloquentjavascript.es/code/) ofrece una forma de ejecutar código en el contexto de un capítulo en particular. Si decides trabajar a través de los ejemplos en otro entorno, asegúrate de descargar primero el código completo de este capítulo desde la página del sandbox.
 
 if}}
 
@@ -398,7 +398,7 @@ Esta es una traducción directa de la fórmula de _ϕ_ a JavaScript. `Math.sqrt`
 
 {{index "conjunto de datos JOURNAL"}}
 
-Jacques mantiene su diario por tres meses. El ((conjunto de datos)) resultante está disponible en el [sandbox de código](https://eloquentjavascript.net/code#4) para este capítulo[ ([_https://eloquentjavascript.net/code#4_](https://eloquentjavascript.net/code#4))]{if book}, donde se almacena en el vínculo `JOURNAL`, y en un archivo descargable [aquí](https://eloquentjavascript.net/code/journal.js).
+Jacques mantiene su diario por tres meses. El ((conjunto de datos)) resultante está disponible en el [sandbox de código](https://www.eloquentjavascript.es/code/#4) para este capítulo[ ([_https://www.eloquentjavascript.es/code/#4_](https://www.eloquentjavascript.es/code/#4))]{if book}, donde se almacena en el vínculo `JOURNAL`, y en el [archivo de datos journal.js](https://www.eloquentjavascript.es/code/journal.js).
 
 {{index "función tableFor"}}
 

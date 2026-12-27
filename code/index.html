@@ -1,64 +1,86 @@
 <!doctype html>
-
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
-  <title>Eloquent JavaScript :: Code Sandbox</title>
-
-  <link rel=stylesheet href="../css/ejs.css">
-  <script src="./chapter_info.js"></script>
-  <script>
-    var page = { type: "code" }
-  </script>
-
-  <style>
-    .control {
-      font-size: 15px
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Ejercicios de JavaScript y soluciones | Eloquent JavaScript</title>
+  <meta name="description" content="Practica JavaScript en el navegador con los ejercicios de Eloquent JavaScript en español. Edita el código, ejecútalo y compara tu solución con la del libro.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://www.eloquentjavascript.es/code/">
+  <meta property="og:title" content="Ejercicios de JavaScript y soluciones | Eloquent JavaScript">
+  <meta property="og:description" content="Practica JavaScript en el navegador con los ejercicios de Eloquent JavaScript en español. Edita el código, ejecútalo y compara tu solución con la del libro.">
+  <meta property="og:url" content="https://www.eloquentjavascript.es/code/">
+  <meta property="og:image" content="https://www.eloquentjavascript.es/og.jpg">
+  <meta property="og:image:alt" content="Eloquent JavaScript en español, cuarta edición">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Eloquent JavaScript en español">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta name="twitter:title" content="Ejercicios de JavaScript y soluciones | Eloquent JavaScript">
+  <meta name="twitter:description" content="Practica JavaScript en el navegador con los ejercicios de Eloquent JavaScript en español. Edita el código, ejecútalo y compara tu solución con la del libro.">
+  <meta name="twitter:url" content="https://www.eloquentjavascript.es/code/">
+  <meta name="twitter:image" content="https://www.eloquentjavascript.es/og.jpg">
+  <meta name="twitter:image:alt" content="Eloquent JavaScript en español, cuarta edición">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","applicationCategory":"EducationalApplication","operatingSystem":"Web","name":"Editor de JavaScript y soluciones de los ejercicios","url":"https://www.eloquentjavascript.es/code/","description":"Practica JavaScript en el navegador con los ejercicios de Eloquent JavaScript en español. Edita el código, ejecútalo y compara tu solución con la del libro.","inLanguage":"es","isAccessibleForFree":true,"image":"https://www.eloquentjavascript.es/og.jpg"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Eloquent JavaScript","item":"https://www.eloquentjavascript.es/"},{"@type":"ListItem","position":2,"name":"Editor de JavaScript y soluciones de los ejercicios","item":"https://www.eloquentjavascript.es/code/"}]}]}</script>
+  <link rel="preload" href="/font/cinzel_bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/ejs.css">
 </head>
-
-<article style="max-width: 50em;">
-  <h1>Caja de Arena de Código<div style="font-size: 70%"><a class="subtlelink" href="../index.html">Eloquent
-        JavaScript</a></div>
-  </h1>
-
-  <p>Puedes usar esta página para descargar el código fuente y soluciones a
-    ejercicios para el libro Eloquent JavaScript, y para ejecutar código directamente
-    en el contexto de los capítulos de ese libro, ya sea para resolver ejercicios o simplemente para experimentar.</p>
-
-  <p>
-    Capítulo: <select id="chapters" class=control></select>
-    <select id="per_chapter" class=control></select>
-    <button id="run" class=control>ejecutar código</button>
-  </p>
-
+<body>
+<main>
+<article class="workshop">
+  <a href="/">Eloquent JavaScript en español</a>
+  <h1>Editor de JavaScript y soluciones de los ejercicios</h1>
+  <p>Elige un capítulo y un ejercicio, edita el código y ejecútalo en el navegador. Los proyectos de Node.js se ejecutan en tu equipo.</p>
+  <noscript>Activa JavaScript para usar el editor. Puedes seguir leyendo los capítulos desde el índice de ejercicios.</noscript>
+  <div class="controls">
+    <label>Capítulo <select id="chapters"></select></label>
+    <label>Ejercicio <select id="per_chapter"></select></label>
+    <button id="run" type="button">Ejecutar código</button>
+  </div>
   <div class="editor-wrap">
     <div id="editor"></div>
-    <div class="sandbox-output" id="output" aria-live=polite></div>
+    <div class="sandbox-output" id="output" aria-live="polite"></div>
   </div>
-
-  <div id="runLocally">
-    Para ejecutar el código de este capítulo localmente, utiliza estos archivos:
-    <ul id="local-files" style="font-family: 'PT Mono', monospace; margin-top: 0"></ul>
+  <p id="exercise_info">Cuando hayas terminado, puedes <button id="solution" type="button">ver la solución</button> o <a id="download">descargarla</a>.</p>
+  <p id="box_info">Puedes pegar aquí los ejemplos del capítulo. Solo ejecuta código que entiendas. El almacenamiento de los ejemplos se reinicia al volver a ejecutarlos en este editor.</p>
+  <div id="runLocally">Archivos para ejecutar el proyecto en tu equipo
+    <ul id="local-files"></ul>
   </div>
-
-  <div id="fileInfo">
-    Estos archivos contienen el código del proyecto de este capítulo:
-    <ul id="files" style="font-family: 'PT Mono', monospace; margin-top: 0"></ul>
+  <div id="fileInfo">Código y datos del capítulo
+    <ul id="files"></ul>
   </div>
-
-  <p id="exercise_info">Si has resuelto el ejercicio y quieres comparar tu código con
-    el mío, o si <em>realmente</em> lo intentaste, pero no puedes hacer que tu código funcione,
-    puedes <button id="solution" style="color: #c22;" class=control>ver la
-      solución</button> (o <a id="download">descargarla</a>).</p>
-
-  <p id="box_info">
-    El entorno base para este capítulo (si existe) está disponible en la
-    caja de arena arriba, permitiéndote ejecutar los ejemplos del capítulo simplemente
-    pegándolos en el editor.
-  </p>
+  <nav aria-labelledby="exercises">
+    <h2 id="exercises">Ejercicios por capítulo</h2>
+    <ul class="exercise-list">
+    <li><a href="/02_program_structure.html">2. Estructura del Programa</a><ul><li><a href="#2.1">Haciendo un triángulo con bucles</a></li><li><a href="#2.2">FizzBuzz</a></li><li><a href="#2.3">Tablero de ajedrez</a></li></ul></li>
+    <li><a href="/03_functions.html">3. Funciones</a><ul><li><a href="#3.1">Mínimo</a></li><li><a href="#3.2">Recursión</a></li><li><a href="#3.3">Contando frijoles</a></li></ul></li>
+    <li><a href="/04_data.html">4. Estructuras de datos: Objetos y Arrays</a><ul><li><a href="#4.1">La suma de un rango</a></li><li><a href="#4.2">Reversión de un array</a></li><li><a href="#4.3">Lista</a></li><li><a href="#4.4">Comparación profunda</a></li></ul></li>
+    <li><a href="/05_higher_order.html">5. Funciones de Orden Superior</a><ul><li><a href="#5.1">Aplanamiento</a></li><li><a href="#5.2">Tu propio bucle</a></li><li><a href="#5.3">Everything</a></li><li><a href="#5.4">Dirección de escritura dominante</a></li></ul></li>
+    <li><a href="/06_object.html">6. La Vida Secreta de los Objetos</a><ul><li><a href="#6.1">Un tipo de vector</a></li><li><a href="#6.2">Grupos</a></li><li><a href="#6.3">Grupos iterables</a></li></ul></li>
+    <li><a href="/07_robot.html">7. Proyecto: Un Robot</a><ul><li><a href="#7.1">Medición de un robot</a></li><li><a href="#7.2">Eficiencia del robot</a></li><li><a href="#7.3">Grupo persistente</a></li></ul></li>
+    <li><a href="/08_error.html">8. Bugs y Errores</a><ul><li><a href="#8.1">Reintentar</a></li><li><a href="#8.2">La caja cerrada con llave</a></li></ul></li>
+    <li><a href="/09_regexp.html">9. Expresiones regulares</a><ul><li><a href="#9.1">Regexp golf</a></li><li><a href="#9.2">Estilo de comillas</a></li><li><a href="#9.3">Números nuevamente</a></li></ul></li>
+    <li><a href="/10_modules.html">10. Módulos</a><ul><li><a href="#10.2">Módulo de caminos</a></li></ul></li>
+    <li><a href="/11_async.html">11. Programación Asíncrona</a><ul><li><a href="#11.1">Momentos de tranquilidad</a></li><li><a href="#11.2">Promesas Reales</a></li><li><a href="#11.3">Construyendo Promise.all</a></li></ul></li>
+    <li><a href="/12_language.html">12. Proyecto: Un Lenguaje de Programación</a><ul><li><a href="#12.1">Arrays</a></li><li><a href="#12.3">Comentarios</a></li><li><a href="#12.4">Corrigiendo el ámbito</a></li></ul></li>
+    <li><a href="/14_dom.html">14. El Modelo de Objetos del Documento</a><ul><li><a href="#14.1">Construir una tabla</a></li><li><a href="#14.2">Elementos por nombre de etiqueta</a></li><li><a href="#14.3">El sombrero del gato</a></li></ul></li>
+    <li><a href="/15_event.html">15. Manejo de Eventos</a><ul><li><a href="#15.1">Globo</a></li><li><a href="#15.2">Estela del ratón</a></li><li><a href="#15.3">Pestañas</a></li></ul></li>
+    <li><a href="/16_game.html">16. Proyecto: Un juego de plataformas</a><ul><li><a href="#16.1">Juego terminado</a></li><li><a href="#16.2">Pausar el juego</a></li><li><a href="#16.3">Un monstruo</a></li></ul></li>
+    <li><a href="/17_canvas.html">17. Dibujando en Canvas</a><ul><li><a href="#17.1">Formas</a></li><li><a href="#17.2">El gráfico circular</a></li><li><a href="#17.3">Una pelota rebotando</a></li></ul></li>
+    <li><a href="/18_http.html">18. HTTP y Formularios</a><ul><li><a href="#18.1">Negociación de contenido</a></li><li><a href="#18.2">Un banco de trabajo de JavaScript</a></li><li><a href="#18.3">Juego de la vida de Conway</a></li></ul></li>
+    <li><a href="/19_paint.html">19. Proyecto: Editor de Arte Pixelado</a><ul><li><a href="#19.1">Atajos de teclado</a></li><li><a href="#19.2">Dibujando eficientemente</a></li><li><a href="#19.3">Círculos</a></li><li><a href="#19.4">Líneas adecuadas</a></li></ul></li>
+    <li><a href="/20_node.html">20. Node.js</a><ul><li><a href="#20.1">Herramienta de búsqueda</a></li><li><a href="#20.2">Creación de directorios</a></li><li><a href="#20.3">Un espacio público en la web</a></li></ul></li>
+    <li><a href="/21_skillsharing.html">21. Proyecto: Sitio web de intercambio de habilidades</a><ul><li><a href="#21.1">Persistencia en disco</a></li><li><a href="#21.2">Restablecimiento del campo de comentarios</a></li></ul></li>
+    </ul>
+  </nav>
 </article>
-
-
-<script src="../ejs.js"></script>
+<script src="/code/chapter_info.js" defer></script>
+<script type="module" src="/ejs.js"></script>
+</main>
+</body>
+</html>

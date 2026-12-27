@@ -439,7 +439,7 @@ for (let numero = 0; numero <= 12; numero = numero + 2) {
 
 {{index ["flujo de control", bucle], estado}}
 
-Este programa es exactamente equivalente al [anterior](program_structure#loops) ejemplo de impresión de números pares. La única diferencia es que todas las ((declaraciones)) relacionadas con el "estado" del bucle están agrupadas después de `for`.
+Este programa es exactamente equivalente al [ejemplo anterior de impresión de números pares](program_structure#loops). La única diferencia es que todas las ((declaraciones)) relacionadas con el "estado" del bucle están agrupadas después de `for`.
 
 {{index [variable, como estado], ["paréntesis", "declaración"]}}
 
@@ -631,7 +631,7 @@ Las funciones son valores especiales que encapsulan un fragmento de programa. Pu
 
 Si no estás seguro de cómo probar tus soluciones a los ejercicios, consulta la [Introducción](intro).
 
-Cada ejercicio comienza con una descripción del problema. Lee esta descripción e intenta resolver el ejercicio. Si encuentras problemas, considera leer las pistas [después del ejercicio]{if interactive}[al [final del libro](hints)]{if book}. Puedes encontrar soluciones completas a los ejercicios en línea en [_https://eloquentjavascript.net/code_](https://eloquentjavascript.net/code#2). Si deseas aprender algo de los ejercicios, te recomiendo mirar las soluciones solo después de haber resuelto el ejercicio, o al menos después de haberlo intentado lo suficiente como para tener un ligero dolor de cabeza.
+Cada ejercicio comienza con una descripción del problema. Lee esta descripción e intenta resolver el ejercicio. Si encuentras problemas, considera leer las pistas [después del ejercicio]{if interactive}[al [final del libro](hints)]{if book}. Puedes encontrar las soluciones completas en el [editor de ejercicios del capítulo 2](https://www.eloquentjavascript.es/code/#2). Si deseas aprender algo de los ejercicios, te recomiendo mirar las soluciones solo después de haber resuelto el ejercicio, o al menos después de haberlo intentado lo suficiente como para tener un ligero dolor de cabeza.
 
 ### Haciendo un triángulo con bucles
 

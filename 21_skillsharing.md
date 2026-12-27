@@ -16,7 +16,7 @@ Una reunión de ((intercambio de habilidades)) es un evento en el que personas c
 
 En este último capítulo del proyecto, nuestro objetivo es configurar un ((sitio web)) para gestionar las ((charla))s impartidas en una reunión de intercambio de habilidades. Imagina un pequeño grupo de personas que se reúnen regularmente en la oficina de uno de los miembros para hablar sobre ((monociclos)). El organizador anterior de las reuniones se mudó a otra ciudad y nadie se ofreció a asumir esta tarea. Queremos un sistema que permita a los participantes proponer y discutir charlas entre ellos, sin un organizador activo.
 
-[Al igual que en el [capítulo anterior](node), parte del código en este capítulo está escrito para Node.js y es poco probable que funcione si se ejecuta directamente en la página HTML que estás viendo.]{if interactive} El código completo del proyecto se puede ((descargar)) desde [_https://eloquentjavascript.net/code/skillsharing.zip_](https://eloquentjavascript.net/code/skillsharing.zip).
+[Al igual que en el [capítulo anterior](node), parte del código en este capítulo está escrito para Node.js y es poco probable que funcione si se ejecuta directamente en la página HTML que estás viendo.]{if interactive} El código completo del proyecto se puede ((descargar)) desde [el archivo ZIP del proyecto](https://www.eloquentjavascript.es/code/skillsharing.zip).
 
 ## Diseño
 
@@ -95,13 +95,13 @@ Dado que los títulos de las charlas pueden contener espacios y otros caracteres
 
 ```
 console.log("/talks/" + encodeURIComponent("Cómo hacer el caballito"));
-// → /talks/Cómo%20hacer%20el%20caballito
+// → /talks/C%C3%B3mo%20hacer%20el%20caballito
 ```
 
 Una solicitud para crear una charla sobre hacer el caballito podría ser algo así:
 
 ```{lang: http}
-PUT /talks/Cómo%20hacer%20el%20caballito HTTP/1.1
+PUT /talks/C%C3%B3mo%20hacer%20el%20caballito HTTP/1.1
 Content-Type: application/json
 Content-Length: 92
 
@@ -134,7 +134,7 @@ Los servidores pueden incluir un encabezado `ETag` ("etiqueta de entidad") en un
 
 {{index "encabezado Prefer"}}
 
-Necesitamos algo como esto, donde el cliente puede decirle al servidor qué versión de la lista de charlas tiene, y el servidor responde solo cuando esa lista ha cambiado. Pero en lugar de devolver inmediatamente una respuesta 304, el servidor debería demorar la respuesta y devolverla solo cuando haya algo nuevo disponible o haya transcurrido una cantidad de tiempo determinada. Para distinguir las solicitudes de encuestas prolongadas de las solicitudes condicionales normales, les damos otro encabezado, `Prefer: wait=90`, que le indica al servidor que el cliente está dispuesto a esperar hasta 90 segundos por la respuesta.El servidor mantendrá un número de versión que actualiza cada vez que cambian las charlas y lo utilizará como valor `ETag`. Los clientes pueden hacer solicitudes como esta para ser notificados cuando las charlas cambien:
+Necesitamos algo como esto, donde el cliente puede decirle al servidor qué versión de la lista de charlas tiene, y el servidor responde solo cuando esa lista ha cambiado. Pero en lugar de devolver inmediatamente una respuesta 304, el servidor debería demorar la respuesta y devolverla solo cuando haya algo nuevo disponible o haya transcurrido una cantidad de tiempo determinada. Para distinguir las solicitudes de encuestas prolongadas de las solicitudes condicionales normales, les damos otro encabezado, `Prefer: wait=90`, que le indica al servidor que el cliente está dispuesto a esperar hasta 90 segundos por la respuesta. El servidor mantendrá un número de versión que actualiza cada vez que cambian las charlas y lo utilizará como valor `ETag`. Los clientes pueden hacer solicitudes como esta para ser notificados cuando las charlas cambien:
 
 ```{lang: null}
 GET /talks HTTP/1.1
@@ -224,12 +224,19 @@ function notFound(request, response) {
 
 class SkillShareServer {
   constructor(talks) {
-    this.talks = talks;
+    this.talks = Object.assign(Object.create(null), talks);
     this.version = 0;
     this.waiting = [];
 
     let fileServer = serveStatic("./public");
     this.server = createServer((request, response) => {
+      let host = request.headers.host;
+      let origin = request.headers.origin;
+      if (!["localhost:8000", "127.0.0.1:8000"].includes(host) ||
+          (origin && origin != "http://" + host)) {
+        response.writeHead(403);
+        return response.end();
+      }
       serveFromRouter(this, request, response, () => {
         fileServer(request, response,
                    () => notFound(request, response));
@@ -237,7 +244,7 @@ class SkillShareServer {
     });
   }
   start(port) {
-    this.server.listen(port);
+    this.server.listen(port, "127.0.0.1");
   }
   stop() {
     this.server.close();
@@ -260,7 +267,9 @@ async function serveFromRouter(server, request,
   let resolved = await router.resolve(request, server)
     .catch(error => {
       if (error.status != null) return error;
-      return {body: String(error), status: 500};
+      if (error instanceof SyntaxError || error instanceof URIError)
+        return {body: "Solicitud no válida", status: 400};
+      return {body: "Error del servidor", status: 500};
     });
   if (!resolved) return next();
   let {body, status = 200, headers = defaultHeaders} =
@@ -272,14 +281,14 @@ async function serveFromRouter(server, request,
 
 ### Charlas como recursos
 
-Las ((charlas)) que se han propuesto se almacenan en la propiedad `talks` del servidor, un objeto cuyas propiedades son los títulos de las charlas. Agregaremos algunos controladores a nuestro enrutador que expongan estos como ((recursos)) HTTP bajo `/charlas/[título]`.
+Las ((charlas)) que se han propuesto se almacenan en la propiedad `talks` del servidor, un objeto cuyas propiedades son los títulos de las charlas. Agregaremos algunos controladores a nuestro enrutador que expongan estos como ((recursos)) HTTP bajo `/talks/[título]`.
 
 {{index "método GET", "404 (código de estado HTTP)", "función hasOwn"}}
 
 El controlador para las solicitudes que `GET` una sola charla debe buscar la charla y responder ya sea con los datos JSON de la charla o con una respuesta de error 404.
 
 ```{includeCode: ">code/skillsharing/skillsharing_server.mjs"}
-const talkPath = /^\/charlas\/([^\/]+)$/;
+const talkPath = /^\/talks\/([^\/]+)$/;
 
 router.add("GET", talkPath, async (server, title) => {
   if (Object.hasOwn(server.talks, title)) {
@@ -307,7 +316,7 @@ router.add("DELETE", talkPath, async (server, title) => {
 
 {{index "espera larga", "método updated"}}
 
-El método `updated`, que definiremos [más adelante](skillsharing#updated), notifica a las solicitudes de espera larga sobre el cambio.
+El [método `updated`](skillsharing#updated), que definiremos más adelante, notifica a las solicitudes de espera larga sobre el cambio.
 
 {{index "validación", entrada, "método PUT"}}
 
@@ -319,10 +328,25 @@ Si los datos parecen válidos, el controlador almacena un objeto que representa 
 
 {{index "node:stream/consumers package", JSON, "flujo legible"}}
 
-Para leer el cuerpo del flujo de solicitud, utilizaremos la función `json` de `"node:stream/consumers"`, que recopila los datos en el flujo y luego los analiza como JSON. Hay exportaciones similares llamadas `text` (para leer el contenido como una cadena) y `buffer` (para leerlo como datos binarios) en este paquete. Dado que `json` es un nombre genérico, la importación lo renombra a `readJSON` para evitar confusiones.
+Para leer el cuerpo del flujo de solicitud, utilizaremos la función `json` de `"node:stream/consumers"`, que recopila los datos en el flujo y luego los analiza como JSON. Hay exportaciones similares llamadas `text` (para leer el contenido como una cadena) y `buffer` (para leerlo como datos binarios) en este paquete. Para no acumular mensajes de tamaño arbitrario, `readJSON` utiliza un generador que limita cada cuerpo a 64 KiB antes de analizarlo.
 
 ```{includeCode: ">code/skillsharing/skillsharing_server.mjs"}
-import {json as readJSON} from "node:stream/consumers"
+import {json} from "node:stream/consumers";
+
+function readJSON(request) {
+  async function* chunks() {
+    let size = 0;
+    for await (let chunk of request.iterator({destroyOnReturn: false})) {
+      size += chunk.length;
+      if (size > 65536) {
+        request.resume();
+        throw {status: 413, body: "Mensaje demasiado grande"};
+      }
+      yield chunk;
+    }
+  }
+  return json(chunks());
+}
 
 router.add("PUT", talkPath,
            async (server, title, request) => {
@@ -341,7 +365,9 @@ router.add("PUT", talkPath,
   server.updated();
   return {status: 204};
 });
-```Agregar un ((comentario)) a una ((charla)) funciona de manera similar. Usamos `readJSON` para obtener el contenido de la solicitud, validamos los datos resultantes y los almacenamos como un comentario cuando parecen válidos.
+```
+
+Agregar un ((comentario)) a una ((charla)) funciona de manera similar. Usamos `readJSON` para obtener el contenido de la solicitud, validamos los datos resultantes y los almacenamos como un comentario cuando parecen válidos.
 
 ```{includeCode: ">code/skillsharing/skillsharing_server.mjs"}
 router.add("POST", /^\/talks\/([^\/]+)\/comments$/,
@@ -352,7 +378,9 @@ router.add("POST", /^\/talks\/([^\/]+)\/comments$/,
       typeof comment.message != "string") {
     return {status: 400, body: "Datos de comentario incorrectos"};
   } else if (Object.hasOwn(server.talks, title)) {
-    server.talks[title].comments.push(comment);
+    server.talks[title].comments.push({
+      author: comment.author, message: comment.message
+    });
     server.updated();
     return {status: 204};
   } else {
@@ -399,7 +427,7 @@ router.add("GET", /^\/talks$/, async (server, request) => {
   } else if (!wait) {
     return {status: 304};
   } else {
-    return server.waitForChanges(Number(wait[1]));
+    return server.waitForChanges(Math.min(90, Number(wait[1])));
   }
 });
 ```
@@ -672,7 +700,7 @@ async function pollTalks(update) {
   for (;;) {
     let response;
     try {
-      response = await fetchOK("/charlas", {
+      response = await fetchOK("/talks", {
         headers: tag && {"If-None-Match": tag,
                          "Prefer": "wait=90"}
       });
@@ -760,13 +788,13 @@ function runApp() {
 runApp();
 ```
 
-Si ejecutas el servidor y abres dos ventanas del navegador para [_http://localhost:8000_](http://localhost:8000/) una al lado de la otra, puedes ver que las acciones que realizas en una ventana son inmediatamente visibles en la otra.
+Si ejecutas el servidor y abres dos ventanas del navegador para [el servidor local del proyecto](http://localhost:8000/) una al lado de la otra, puedes ver que las acciones que realizas en una ventana son inmediatamente visibles en la otra.
 
 ## Ejercicios
 
 {{index "Node.js", NPM}}
 
-Los siguientes ejercicios implicarán modificar el sistema definido en este capítulo. Para trabajar en ellos, asegúrate de ((descargar)) primero el código ([_https://eloquentjavascript.net/code/skillsharing.zip_](https://eloquentjavascript.net/code/skillsharing.zip)), tener Node instalado ([_https://nodejs.org_](https://nodejs.org)), e instalar la dependencia del proyecto con `npm install`.
+En los siguientes ejercicios modificarás el sistema definido en este capítulo. Primero, [descarga el ZIP de intercambio de habilidades](https://www.eloquentjavascript.es/code/skillsharing.zip) y descomprímelo. Si aún no tienes Node.js, puedes [descargar Node.js](https://nodejs.org/es/). Después, ejecuta `npm install` en la carpeta del proyecto para instalar su dependencia.
 
 ### Persistencia en disco
 

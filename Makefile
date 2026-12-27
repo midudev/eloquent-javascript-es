@@ -1,41 +1,26 @@
-CHAPTERS := $(basename $(shell ls [0-9][0-9]_*.md) .md)
+SOURCES := $(sort $(wildcard [0-9][0-9]_*.md))
+CHAPTERS := $(basename $(SOURCES))
 
 SVGS := $(wildcard img/*.svg)
 
 all: html book.pdf book_mobile.pdf book.epub book.mobi
 
-html: $(foreach CHAP,$(CHAPTERS),html/$(CHAP).html) html/ejs.js \
-      code/skillsharing.zip code/solutions/20_3_a_public_space_on_the_web.zip html/code/chapter_info.js
+.PHONY: html test
+html: $(foreach CHAP,$(CHAPTERS),html/$(CHAP).html)
+	bun src/build_client.mjs
+	bun src/pages.mjs
 
-html/%.html: %.md src/render_html.mjs src/chapter.html src/seo.mjs
-	node src/render_html.mjs $< > $@
-	node src/build_code.mjs $<
-
-html/code/chapter_info.js: $(foreach CHAP,$(CHAPTERS),$(CHAP).md) code/solutions/* src/chapter_info.mjs
-	node src/chapter_info.mjs > html/code/chapter_info.js
-
-html/ejs.js: node_modules/codemirror/dist/index.js \
-	     node_modules/@codemirror/view/dist/index.js \
-	     node_modules/@codemirror/state/dist/index.js \
-	     node_modules/@codemirror/language/dist/index.js \
-	     node_modules/@codemirror/lang-html/dist/index.js \
-	     node_modules/@codemirror/lang-javascript/dist/index.js \
-	     node_modules/acorn/dist/acorn.js \
-	     node_modules/acorn-walk/dist/walk.js \
-	     src/client/*.mjs
-	node_modules/.bin/rollup -c src/client/rollup.config.mjs
-
-code/skillsharing.zip: html/21_skillsharing.html code/skillsharing/package.json
-	rm -f $@
-	cd code; zip skillsharing.zip skillsharing/*.mjs skillsharing/package.json skillsharing/public/*.*
-
-code/solutions/20_3_a_public_space_on_the_web.zip: $(wildcard code/solutions/20_3_a_public_space_on_the_web/*)
-	rm -f $@
-	cd code/solutions; zip 20_3_a_public_space_on_the_web.zip 20_3_a_public_space_on_the_web/*
+# The navigation uses neighbouring chapter titles and the renderer reads image sizes.
+html/%.html: %.md $(SOURCES) $(wildcard img/*.jpg img/*.png img/*.svg) \
+             src/render_html.mjs src/chapter.html src/seo.mjs src/markdown.mjs src/transform.mjs \
+             src/build_code.mjs src/varify.mjs src/pseudo_json.mjs bun.lock
+	bun src/build_code.mjs $<
+	bun src/render_html.mjs $< > $@.tmp && mv $@.tmp $@
 
 test: html
-	@for F in $(CHAPTERS); do echo Testing $$F:; node src/run_tests.mjs $$F.md; done
-	@node src/check_links.mjs
+	@set -e; for F in $(CHAPTERS); do echo Testing $$F:; TZ=Europe/Madrid node src/run_tests.mjs $$F.md; done
+	@bun src/check_links.mjs
+	@bun test
 	@echo Done.
 
 tex: $(foreach CHAP,$(CHAPTERS),pdf/$(CHAP).tex) pdf/hints.tex $(patsubst img/%.svg,img/generated/%.pdf,$(SVGS))

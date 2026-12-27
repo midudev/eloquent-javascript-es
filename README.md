@@ -1,10 +1,10 @@
 # Eloquent JavaScript en Español
 
-<a href='https://midu.link/eloquent'>
+<a href='https://www.eloquentjavascript.es/'>
 <img alt="Portada del libro" src="img/cover.jpg" width="250px" />
 </a>
 
-Traducción de la cuarta edición de [Eloquent JavaScript](https://eloquentjavascript.net/) al español por [midudev](https://twitch.tv/midudev).
+Traducción de la cuarta edición de [Eloquent JavaScript](https://eloquentjavascript.net/) al español por [midudev](https://www.twitch.tv/midudev).
 
 [Repositorio original](https://github.com/marijnh/Eloquent-JavaScript)
 
@@ -26,10 +26,27 @@ Traducción de la cuarta edición de [Eloquent JavaScript](https://eloquentjavas
 2. Clona el repositorio en tu máquina local.
 3. Edita los archivos Markdown con tu editor de texto favorito.
 
+## Generar y comprobar la web
+
+Usa Bun 1.5, Make y Node.js 22.22.2, 24.15 o 26 en adelante para las pruebas de los ejemplos.
+
+```sh
+bun install --frozen-lockfile
+bun run build
+bun run test
+bun check
+bun lint
+bun audit
+```
+
+La web estática se genera en `html/`. Sírvela por HTTP desde esa carpeta conservando los enlaces a `code/` e `img/`. Los metadatos están en `src/seo.mjs`, las páginas generales y el sitemap en `src/pages.mjs` y la plantilla de los capítulos en `src/chapter.html`. La compilación web no modifica los libros descargables.
+
+El lector carga el editor cuando se activa un ejemplo. El código de los ejemplos se ejecuta en un iframe aislado con almacenamiento temporal. Las pruebas locales ejecutan el código del repositorio con Node.js, así que revisa las contribuciones de terceros antes de ejecutarlas.
+
 ## Atribución
 
-<p>Este libro trata de JavaScript, programación y los maravillosos mundos digitales. Puedes leerlo online aquí, o
-  comprar tu propia <a href="https://nostarch.com/ejs3">copia en papel</a> (3ª edición y en inglés).</p>
+<p>Este libro trata de JavaScript, programación y los maravillosos mundos digitales. Puedes <a href="https://www.eloquentjavascript.es/">leerlo en español</a> o
+  comprar la <a href="https://nostarch.com/eloquent-javascript-4th-edition">cuarta edición en papel en inglés</a>.</p>
 
 <p>Escrito por Marijn Haverbeke.</p>
 

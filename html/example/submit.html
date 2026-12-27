@@ -1,4 +1,9 @@
 <!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Example form target</title>
 
 <body style="font-family: arial">
@@ -8,15 +13,9 @@
 <pre style="font: inherit"></pre>
 
 <script>
-  function dec(str) {
-    return decodeURIComponent(str.replace(/\+/g, " "));
-  }
-
+  const params = new URLSearchParams(location.search);
   document.querySelector("pre").textContent =
-    document.location.search.slice(1).split("&").map(param => {
-      let [name, value] = param.split("=");
-      return dec(name) + ": " + (dec(value) || "(nothing)");
-    }).join("\n");
+    Array.from(params, ([name, value]) => name + ": " + (value || "(nothing)")).join("\n");
 </script>
 
 </body>

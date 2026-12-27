@@ -31,21 +31,21 @@ function tokenText(token) {
 
 function smartQuotes(tokens, i, tex, moveQuotes) {
   let text = tokens[i].content, from = 0
-  for (let j = i - 1, tt; j >= 0; j--) if (tt = tokenText(tokens[j])) {
+  for (let j = i - 1, tt; j >= 0; j--) if ((tt = tokenText(tokens[j]))) {
     text = tt + text
     from = tt.length
     break
   }
   let to = text.length
-  for (let j = i + 1, tt; j < tokens.length; j++) if (tt = tokenText(tokens[j])) {
+  for (let j = i + 1, tt; j < tokens.length; j++) if ((tt = tokenText(tokens[j]))) {
     text += tt
     break
   }
 
   let quoted = text
-    .replace(/([\w\.,!?\)])'/g, "$1’")
+    .replace(/([\w.,!?)])'/g, "$1’")
     .replace(/'(\w|\(\()/g, "‘$1")
-    .replace(/([\w\.,!?\)])"/g, "$1”")
+    .replace(/([\w.,!?)])"/g, "$1”")
     .replace(/"(\w|\(\()/g, "“$1")
     .slice(from, to)
   if (moveQuotes) quoted = quoted.replace(/”([.!?:;,]+)/g, "$1”")
@@ -77,7 +77,7 @@ function transformInline(tokens, options, prevType) {
     } else if (type == "meta_if_open") {
       i = handleIf(tokens, i, options)
     } else {
-      if (type == "text" && /[\'\"]/.test(tok.content)) tok.content = smartQuotes(tokens, i, options.texQuotes, options.moveQuotes)
+      if (type == "text" && /['"]/.test(tok.content)) tok.content = smartQuotes(tokens, i, options.texQuotes, options.moveQuotes)
       if (capitalize) tok.content = capitalizeTitle(tok.content)
       result.push(tok)
     }
@@ -90,7 +90,7 @@ function nextTag(tokens, i) {
 }
 
 export function transformTokens(tokens, options) {
-  let meta = {}, result = []
+  let meta = Object.create(null), result = []
   for (let i = 0; i < tokens.length; i++) {
     let tok = tokens[i], type = tok.type
     if (type == "meta_meta") {

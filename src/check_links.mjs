@@ -13,15 +13,14 @@ function error(file, msg) {
   fail = 1
 }
 
-let link = /\]\(([\w_]+)(?:#([\w_]+))?\)/g, m
+let link = /\]\(([\w_]+)(?:#([\w_]+))?\)/g
 for (let file in files) {
-  while (m = link.exec(files[file])) {
-    let [_, file, anchor] = m
-    let target = files[file]
+  for (let [, name, anchor] of files[file].matchAll(link)) {
+    let target = files[name]
     if (target == null)
-      error(file, "Unknown target file: " + file)
+      error(file, "Unknown target file: " + name)
     else if (anchor && target.indexOf("{{id " + anchor + "}}") == -1)
-      error(file, "Non-existing anchor: " + file + "#" + anchor)
+      error(file, "Non-existing anchor: " + name + "#" + anchor)
   }
 }
 

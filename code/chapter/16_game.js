@@ -143,14 +143,14 @@ var DOMDisplay = class DOMDisplay {
   clear() { this.dom.remove(); }
 }
 
-var escala = 20;
+var scale = 20;
 
 function dibujarGrid(nivel) {
   return elt("table", {
     class: "background",
-    style: `width: ${nivel.width * escala}px`
+    style: `width: ${nivel.width * scale}px`
   }, ...nivel.rows.map(fila =>
-    elt("tr", {style: `height: ${escala}px`},
+    elt("tr", {style: `height: ${scale}px`},
         ...fila.map(tipo => elt("td", {class: tipo})))
   ));
 }
@@ -313,6 +313,8 @@ function trackKeys(keys) {
   return down;
 }
 
+var arrowKeys = trackKeys(["ArrowLeft", "ArrowRight", "ArrowUp"]);
+
 function runAnimation(frameFunc) {
   let lastTime = null;
   function frame(time) {
@@ -352,7 +354,7 @@ async function runGame(plans, Display) {
   for (let level = 0; level < plans.length;) {
     let status = await runLevel(new Level(plans[level]),
                                 Display);
-    if (status == "ganado") level++;
+    if (status == "won") level++;
   }
   console.log("¡Has ganado!");
 }

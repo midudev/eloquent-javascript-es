@@ -1,10 +1,10 @@
 // This code won't work on its own, but is also included in the
-// code/file_server.js file, which defines the whole system.
+// code/file_server.mjs file, which defines the whole system.
 
 import {mkdir} from "node:fs/promises";
 
 methods.MKCOL = async function(request) {
-  let path = urlPath(request.url);
+  let path = await urlPath(request.url);
   let stats;
   try {
     stats = await stat(path);

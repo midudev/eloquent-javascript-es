@@ -29,10 +29,6 @@ Rabbit.prototype.toString = function() {
 };
 
 var longitud = Symbol("longitud");
-Array.prototype[longitud] = 0;
-
-console.log([1, 2].length);
-console.log([1, 2][longitud]);
 
 var List = class List {
   constructor(value, rest) {

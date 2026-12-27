@@ -1,25 +1,33 @@
-// A collection of hacks that attempts to do as much sanity checking
-// of the code in the source for a chapter as possible, without
-// requiring excessive annotation.
+// Check the book's examples against their expected output. Run trusted
+// sources only. A timeout protects the test suite from accidental loops.
+import {runInContext, runInNewContext} from "node:vm"
 
 import * as PJSON from "./pseudo_json.mjs"
 import varify from "./varify.mjs"
 import * as fs from "fs"
 import * as acorn from "acorn"
-import {request} from "http"
-import require from "./require.js"
+
+function fail(...args) {
+  process.exitCode = 1
+  console.error(...args)
+}
 
 let file = process.argv[2]
 let chapNum = Number(file.match(/^\d*/)[0])
-let doRun = ![10, 11, 20, 21].includes(chapNum)
+// The module, networking and server examples are parsed here and run separately.
+const doRun = ![10, 11, 20, 21].includes(chapNum)
 let input = fs.readFileSync(file, "utf8")
 
 let baseCode = "let alert = function() {}, prompt = function() { return 'x' }, confirm = function() { return true }; window = this; requestAnimationFrame = setTimeout = clearTimeout = setInterval = clearInterval = Math.min; let localStorage = {setItem: function(a, b) { this[a] = b;}, getItem: function(a) { return this[a] || null }, removeItem: function(a) { delete this[a] }};\n"
 
+let chapterCode = ""
 let meta = /\{\{meta (.*?)\}\}\n/.exec(input)
 let include = /\bload_files: (\[[^\]]+\])/.exec(meta ? meta[1] : "")
 if (include) JSON.parse(include[1]).forEach(function(fileName) {
-  if (fileName == "code/chapter/" + file.replace(/md/, "js")) return
+  if (fileName == "code/chapter/" + file.replace(/md/, "js")) {
+    chapterCode = fs.readFileSync("html/" + fileName, "utf8")
+    return
+  }
   let text = fs.readFileSync("html/" + fileName)
   if (!/\/\/ test: no/.test(text))
     baseCode += text
@@ -27,7 +35,7 @@ if (include) JSON.parse(include[1]).forEach(function(fileName) {
 
 function wrapTestOutput(snippet, config) {
   let output = "", m, re = /\/\/ → (.*\n)((?:\/\/   .*\n)*)/g
-  while (m = re.exec(snippet)) {
+  while ((m = re.exec(snippet))) {
     output += m[1]
     if (m[2]) output += m[2].replace(/\/\/   /g, "")
   }
@@ -44,10 +52,10 @@ function pos(index) {
   return "line " + (input.slice(0, index).split("\n").length + 1)
 }
 
-let sandboxes = {}, anonId = 0
+let sandboxes = Object.create(null), anonId = 0
 
 let re = /\n```(.*)\n([^]*?\n)```/g, m
-while (m = re.exec(input)) {
+while ((m = re.exec(input))) {
   let [_, params, snippet] = m
   params = /\S/.test(params) ? PJSON.parse(params) : {}
   let config = params.test || "", type = params.lang || "javascript"
@@ -72,16 +80,16 @@ while (m = re.exec(input)) {
                           sourceType: "module",
                           ecmaVersion: 2022})
   } catch(e) {
-    console.log("parse error at " + where + ": " + e.toString())
+    fail("parse error at " + where + ": " + e.toString())
   }
   snippet = varify(snippet)
   if (/\bno\b/.test(config)) continue
-  if (m = config.match(/\berror "([^"]+)"/)) snippet = wrapForError(snippet, m[1])
+  if ((m = config.match(/\berror "([^"]+)"/))) snippet = wrapForError(snippet, m[1])
   else if (/\/\/ →/.test(snippet)) snippet = wrapTestOutput(snippet, config)
   if (/\bwrap\b/.test(config)) snippet = "(function(){\n" + snippet + "}());\n"
 
   if (type == "html") {
-    if (sandbox.html) console.log("Double HTML for box " + sandboxId)
+    if (sandbox.html) fail("Double HTML for box " + sandboxId)
     sandbox.html = stripped.html
     sandbox.code = stripped.included + "console.pos = " + JSON.stringify(where) + ";\n" + snippet + sandbox.code
   } else {
@@ -92,9 +100,9 @@ while (m = re.exec(input)) {
 
 function stripHTML(code) {
   let included = "", script = ""
-  code = code.replace(/<script\b[^>]*?(?:\bsrc\s*=\s*('[^']+'|"[^"]+"|[^\s>]+)[^>]*)?>([\s\S]*?)<\/script>/, function(m, src, content) {
+  code = code.replace(/<script\b[^>]*?(?:\bsrc\s*=\s*('[^']+'|"[^"]+"|[^\s>]+)[^>]*)?>([\s\S]*?)<\/script>/g, function(m, src, content) {
     if (!src) {
-      script += content
+      script += content + "\n"
     } else if (doRun) {
       if (/["']/.test(src.charAt(0))) src = src.slice(1, src.length - 1)
       included += fs.readFileSync("html/" + src, "utf8")
@@ -124,7 +132,7 @@ function representArray(val) {
 }
 
 function representObj(val) {
-  let string = val.toString(), m, elt
+  let string = typeof val.toString == "function" ? val.toString() : "[object Object]", m
   if (/^\[object .*\]$/.test(string))
     return representSimpleObj(val)
   if (val.call && (m = string.match(/^\s*(function[^(]*\([^)]*\))/)))
@@ -193,83 +201,47 @@ let accum = "", _console = {
     else if (clip > -1) ok = string.slice(0, clip) == accum.slice(0, clip)
     else ok = string == accum
     if (!ok)
-      console.log("mismatch at " + this.pos + ". got:\n" + accum + "\nexpected:\n" + string)
+      fail("mismatch at " + this.pos + ". got:\n" + accum + "\nexpected:\n" + string)
   },
   missingErr: function() {
-    console.log("expected error not raised at " + this.pos)
+    fail("expected error not raised at " + this.pos)
   },
   compareErr: function(err, string) {
     if (err.toString() != string)
-      console.log("wrong error raised at " + this.pos + ": " + err.toString())
+      fail("wrong error raised at " + this.pos + ": " + err.toString())
   },
-  pos: null,
-  console: console
+  pos: null
 }
 
 function report(err) {
   let msg = err.toString()
-  if (/^\[object/.test(msg) && err.message) msg = err.message
-  console.log("error raised (" + _console.pos + "): " + msg, err.stack)
+  if (msg.startsWith('[object') && err.message) msg = err.message
+  fail("error raised (" + _console.pos + "): " + msg, err.stack)
 }
 
-// Gruesome kludgery to make the node chapter tests run
-
-let fakeFS = {}
-for (let prop in fs) fakeFS[prop] = function() {
-  let lastArg = arguments[arguments.length - 1]
-  if (lastArg && lastArg.call) lastArg(null, "hi")
-  return "ok"
-}
-
-let fakeHTTP = {
-  request,
-  createServer: function() { return {listen: Math.min} }
-}
-
-function fakeRequire(str) {
-  if (str == "./garble") return function(string) {
-    return string.split("").map(function(ch) {
-      return String.fromCharCode(ch.charCodeAt(0) + 5)
-    }).join("")
-  }
-  if (str == "./router") return require("../code/skillsharing/router")
-  if (str == "serve-static") return Math.min
-  if (str == "fs") return fakeFS
-  if (str == "http") return fakeHTTP
-
-  return require(str)
-}
-
-let i = 0, boxes = Object.keys(sandboxes).map(k => sandboxes[k])
-function nextSandbox() {
-  if (i == boxes.length) return
-  let sandbox = boxes[i]
-  i++
-  if (chapNum < 13 || chapNum >= 20 && chapNum < 22) { // Language-only
+if (doRun) {
+  const {JSDOM} = chapNum >= 13 ? await import("jsdom") : {}
+  for (const [name, sandbox] of Object.entries(sandboxes)) {
+    const options = {filename: file + "#" + name, timeout: 2000}
+    let dom
     try {
-      ;(new Function("console, require, module", baseCode + sandbox.code))(_console, chapNum >= 20 && fakeRequire, {})
-      nextSandbox()
-    } catch(e) {
-      report(e)
-    }
-  } else {
-    let {JSDOM} = require("jsdom")
-    new JSDOM({
-      url: "https://eloquentjavascript.net/" + file + "#" + i,
-      html: sandbox.html || "<!doctype html><body></body>",
-      src: [baseCode],
-      done: function(err, window) {
-        if (err) report(err[0])
-        window.console = _console
-        window.Element.prototype.innerText = "abc"
-        try {
-          window.run(sandbox.code, file + "#" + i)
-        } catch (e) {
-          report(e)
-        }
-        nextSandbox()
+      if (chapNum < 13) {
+        runInNewContext(baseCode + sandbox.code, {console: _console, module: {}}, options)
+        continue
       }
-    })
+      // jsdom has no layout or Canvas renderer. Check these examples in a browser.
+      if (/\b(?:offsetWidth|clientHeight|getContext|startPixelEditor|CanvasDisplay)\b/.test(sandbox.code)) continue
+      dom = new JSDOM(sandbox.html || "<!doctype html><body></body>", {
+        url: "https://www.eloquentjavascript.es/" + options.filename,
+        runScripts: "outside-only"
+      })
+      dom.window.console = _console
+      const code = baseCode + (sandbox.html ? chapterCode : "") + sandbox.code
+      runInContext(code, dom.getInternalVMContext(), options)
+    } catch (e) {
+      report(e)
+    } finally {
+      dom?.window.close()
+    }
   }
 }
-if (doRun) nextSandbox()

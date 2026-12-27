@@ -11,7 +11,7 @@ for (const arg of process.argv.slice(2)) {
   else file = arg == '-' ? '/dev/stdin' : arg
 }
 if (!file) throw new Error('No input file')
-const chapter = /^\d{2}_([^\.]+)/.exec(file) || [null, 'hints']
+const chapter = /^\d{2}_([^.]+)/.exec(file) || [null, 'hints']
 
 const { tokens } = transformTokens(markdown.parse(fs.readFileSync(file, 'utf8'), {}), {
   defined: ['book', 'tex'].concat(noStarch ? ['commercial'] : []),
@@ -67,6 +67,8 @@ function escapeIndex (value) {
 }
 
 function escapeComplexScripts (string) {
+  // Match scripts outside the U+0000-U+0600 range, except punctuation supported by the font.
+  // oxlint-disable-next-line no-control-regex
   return string.replace(/[^\u0000-\u0600→“”…←‘’]+/g, m => {
     if (/[\u0600-\u06ff]/.test(m)) m = '\\textarab{' + m + '}'
     else if (/[\u4E00-\u9FA5]/.test(m)) m = '\\cjkfont{' + m + '}'
@@ -104,7 +106,7 @@ const renderer = {
       for (i--; i >= 0; i--) {
         const prev = tokens[i]
         if (prev.type == 'fence') noIndent = '\\noindent '
-        if (!/^meta_index/.test(prev.type)) break
+        if (!prev.type.startsWith('meta_index')) break
       }
     }
     let nl = paraBreak(newlines)
@@ -189,7 +191,7 @@ const renderer = {
   meta_figure (token, _i, _t, newlines) {
     let { url, width, chapter } = token.args[0]
     if (chapter) return '' // FIXME
-    if (/\.svg$/.test(url)) url = url.replace(/^img\//, 'img/generated/').replace(/\.svg$/, '.pdf')
+    if (url.endsWith('.svg')) url = url.replace(/^img\//, 'img/generated/').replace(/\.svg$/, '.pdf')
     const graphics = `\\includegraphics[width=${width || '10cm'}]{${url}}`
     if (noStarch) return `${paraBreak(newlines)}\\begin{figure}[H]\n${graphics}\n\\end{figure}\n`
     return `${paraBreak(newlines)}\\vskip 1.5ex\n${graphics}\n\\vskip 1.5ex\n`

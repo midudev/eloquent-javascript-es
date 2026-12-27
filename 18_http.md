@@ -16,7 +16,7 @@ El _Protocolo de Transferencia de Hipertexto_, mencionado anteriormente en el [C
 
 Si escribes _eloquentjavascript.net/18_http.html_ en la barra de direcciones de tu navegador, el ((navegador)) primero busca la ((dirección)) del servidor asociado con _eloquentjavascript.net_ e intenta abrir una ((conexión)) ((TCP)) con él en el ((puerto)) 80, el puerto predeterminado para el tráfico ((HTTP)). Si el ((servidor)) existe y acepta la conexión, el navegador podría enviar algo como esto:
 
-```http
+```{lang: http}
 GET /18_http.html HTTP/1.1
 Host: eloquentjavascript.net
 User-Agent: Nombre de tu navegador
@@ -24,7 +24,7 @@ User-Agent: Nombre de tu navegador
 
 Luego el servidor responde, a través de esa misma conexión.
 
-```http
+```{lang: http}
 HTTP/1.1 200 OK
 Content-Length: 87320
 Content-Type: text/html
@@ -38,13 +38,13 @@ El navegador toma la parte de la ((respuesta)) después de la línea en blanco, 
 
 La información enviada por el cliente se llama la _((solicitud))_. Comienza con esta línea:
 
-```http
+```{lang: http}
 GET /18_http.html HTTP/1.1
 ```
 
 La primera palabra es el _método_ de la ((solicitud)). `GET` significa que queremos _obtener_ el recurso especificado. Otros métodos comunes son `DELETE` para eliminar un recurso, `PUT` para crearlo o reemplazarlo, y `POST` para enviar información a él. Cabe destacar que el ((servidor)) no está obligado a llevar a cabo cada solicitud que recibe. Si te acercas a un sitio web aleatorio y le dices que `DELETE` su página principal, probablemente se negará.
 
-La parte después del nombre del método es la ruta del _((recurso))_ al que aplica la solicitud. En el caso más simple, un recurso es simplemente un archivo en el ((servidor)), pero el protocolo no lo requiere así. Un recurso puede ser cualquier cosa que pueda transferirse _como si fuera_ un archivo. Muchos servidores generan las respuestas que producen al vuelo. Por ejemplo, si abres [_https://github.com/marijnh_](https://github.com/marijnh), el servidor buscará en su base de datos un usuario llamado "marijnh", y si lo encuentra, generará una página de perfil para ese usuario.Después de la ruta del recurso, la primera línea de la solicitud menciona `HTTP/1.1` para indicar la versión del protocolo HTTP que está utilizando.
+La parte después del nombre del método es la ruta del _((recurso))_ al que aplica la solicitud. En el caso más simple, un recurso es simplemente un archivo en el ((servidor)), pero el protocolo no lo requiere así. Un recurso puede ser cualquier cosa que pueda transferirse _como si fuera_ un archivo. Muchos servidores generan las respuestas que producen al vuelo. Por ejemplo, si abres [el perfil de Marijn Haverbeke en GitHub](https://github.com/marijnh), el servidor buscará en su base de datos un usuario llamado "marijnh", y si lo encuentra, generará una página de perfil para ese usuario. Después de la ruta del recurso, la primera línea de la solicitud menciona `HTTP/1.1` para indicar la versión del protocolo HTTP que está utilizando.
 
 En la práctica, muchos sitios utilizan la versión 2 de HTTP, que soporta los mismos conceptos que la versión 1.1 pero es mucho más complicada para que pueda ser más rápida. Los navegadores cambiarán automáticamente a la versión de protocolo adecuada al comunicarse con un servidor dado, y el resultado de una solicitud es el mismo independientemente de la versión utilizada. Dado que la versión 1.1 es más directa y más fácil de entender, la usaremos para ilustrar el protocolo.
 
@@ -90,7 +90,7 @@ Como vimos, un navegador hará una solicitud cuando introducimos una URL en la b
 
 {{index paralelismo, "método GET"}}
 
-Un sitio web moderadamente complicado puede incluir fácilmente entre 10 y 200 recursos. Para poder obtenerlos rápidamente, los navegadores harán varias solicitudes `GET` simultáneamente en lugar de esperar las respuestas una por una.Las páginas HTML pueden incluir formularios, que permiten al usuario completar información y enviarla al servidor. A continuación se muestra un ejemplo de un formulario:
+Un sitio web moderadamente complicado puede incluir fácilmente entre 10 y 200 recursos. Para poder obtenerlos rápidamente, los navegadores harán varias solicitudes `GET` simultáneamente en lugar de esperar las respuestas una por una. Las páginas HTML pueden incluir formularios, que permiten al usuario completar información y enviarla al servidor. A continuación se muestra un ejemplo de un formulario:
 
 ```{lang: html}
 <form method="GET" action="example/message.html">
@@ -137,7 +137,7 @@ Content-type: application/x-www-form-urlencoded
 name=Jean&message=Yes%3F
 ```
 
-Las solicitudes `GET` deben utilizarse para solicitudes que no tengan efectos secundarios, sino simplemente para solicitar información. Las solicitudes que cambian algo en el servidor, como por ejemplo crear una nueva cuenta o publicar un mensaje, deben expresarse con otros métodos, como `POST`. El software del lado del cliente, como un navegador, sabe que no debe hacer solicitudes `POST` a ciegas, pero a menudo implícitamente realiza solicitudes `GET`, por ejemplo, para precargar un recurso que cree que pronto el usuario necesitará.Volveremos a hablar de formularios y cómo interactuar con ellos desde JavaScript [más adelante en el capítulo](http#forms).
+Las solicitudes `GET` deben utilizarse para solicitudes que no tengan efectos secundarios, sino simplemente para solicitar información. Las solicitudes que cambian algo en el servidor, como por ejemplo crear una nueva cuenta o publicar un mensaje, deben expresarse con otros métodos, como `POST`. El software del lado del cliente, como un navegador, sabe que no debe hacer solicitudes `POST` a ciegas, pero a menudo implícitamente realiza solicitudes `GET`, por ejemplo, para precargar un recurso que cree que pronto el usuario necesitará. Volveremos a hablar de formularios y cómo interactuar con ellos desde JavaScript [más adelante en el capítulo](http#forms).
 
 {{id fetch}}
 
@@ -148,7 +148,7 @@ Las solicitudes `GET` deben utilizarse para solicitudes que no tengan efectos se
 La interfaz a través de la cual JavaScript del navegador puede hacer solicitudes HTTP se llama `fetch`.
 
 ```{test: no}
-fetch("ejemplo/datos.txt").then(response => {
+fetch("example/data.txt").then(response => {
   console.log(response.status);
   // → 200
   console.log(response.headers.get("Content-Type"));
@@ -171,10 +171,10 @@ El primer argumento de `fetch` es la URL que se debe solicitar. Cuando esa ((URL
 Para acceder al contenido real de una respuesta, puedes usar su método `text`. Debido a que la promesa inicial se resuelve tan pronto como se han recibido los encabezados de la respuesta y porque leer el cuerpo de la respuesta podría llevar un poco más de tiempo, esto devuelve nuevamente una promesa.
 
 ```{test: no}
-fetch("ejemplo/datos.txt")
+fetch("example/data.txt")
   .then(resp => resp.text())
   .then(text => console.log(text));
-// → Este es el contenido de datos.txt
+// → This is the content of data.txt
 ```
 
 {{index "método json"}}
@@ -183,10 +183,10 @@ Un método similar, llamado `json`, devuelve una promesa que se resuelve al valo
 
 {{index "método GET", "cuerpo (HTTP)", "método DELETE", "propiedad método"}}
 
-Por defecto, `fetch` utiliza el método `GET` para realizar su solicitud y no incluye un cuerpo de solicitud. Puedes configurarlo de manera diferente pasando un objeto con opciones adicionales como segundo argumento. Por ejemplo, esta solicitud intenta eliminar `ejemplo/datos.txt`:
+Por defecto, `fetch` utiliza el método `GET` para realizar su solicitud y no incluye un cuerpo de solicitud. Puedes configurarlo de manera diferente pasando un objeto con opciones adicionales como segundo argumento. Por ejemplo, esta solicitud intenta eliminar `example/data.txt`:
 
 ```{test: no}
-fetch("ejemplo/datos.txt", {method: "DELETE"}).then(resp => {
+fetch("example/data.txt", {method: "DELETE"}).then(resp => {
   console.log(resp.status);
   // → 405
 });
@@ -201,10 +201,10 @@ El código de estado 405 significa "método no permitido", la forma en que un se
 Para agregar un cuerpo de solicitud, puedes incluir una opción `body`. Para establecer cabeceras, está la opción `headers`. Por ejemplo, esta solicitud incluye una cabecera `Range`, que indica al servidor que devuelva solo una parte de un documento.
 
 ```{test: no}
-fetch("ejemplo/datos.txt", {headers: {Range: "bytes=8-19"}})
+fetch("example/data.txt", {headers: {Range: "bytes=8-18"}})
   .then(resp => resp.text())
   .then(console.log);
-// → el contenido
+// → the content
 ```
 
 El navegador automáticamente añadirá algunas cabeceras de solicitud, como "Host" y aquellas necesarias para que el servidor pueda determinar el tamaño del cuerpo. Sin embargo, añadir tus propias cabeceras es muchas veces útil para incluir cosas como información de autenticación o para indicar al servidor en qué formato de archivo te gustaría recibir.
@@ -241,7 +241,7 @@ Cuando se piensa en términos de llamadas de procedimiento remoto, HTTP es simpl
 
 {{index "tipo de medio", "formato del documento", ["método", HTTP]}}
 
-Otro enfoque es construir tu comunicación en torno al concepto de ((recurso))s y métodos ((HTTP)). En lugar de un procedimiento remoto llamado `addUser`, usas una solicitud `PUT` a `/usuarios/larry`. En lugar de codificar las propiedades de ese usuario en argumentos de función, defines un formato de documento JSON (o utilizas un formato existente) que represente a un usuario. El cuerpo de la solicitud `PUT` para crear un nuevo recurso es entonces dicho documento. Se obtiene un recurso realizando una solicitud `GET` a la URL del recurso (por ejemplo, `/usuario/larry`), que de nuevo devuelve el documento que representa al recurso.Este segundo enfoque facilita el uso de algunas de las características que proporciona HTTP, como el soporte para la caché de recursos (mantener una copia de un recurso en el cliente para un acceso rápido). Los conceptos utilizados en HTTP, que están bien diseñados, pueden proporcionar un conjunto útil de principios para diseñar la interfaz de tu servidor.
+Otro enfoque es construir tu comunicación en torno al concepto de ((recurso))s y métodos ((HTTP)). En lugar de un procedimiento remoto llamado `addUser`, usas una solicitud `PUT` a `/usuarios/larry`. En lugar de codificar las propiedades de ese usuario en argumentos de función, defines un formato de documento JSON (o utilizas un formato existente) que represente a un usuario. El cuerpo de la solicitud `PUT` para crear un nuevo recurso es entonces dicho documento. Se obtiene un recurso realizando una solicitud `GET` a la URL del recurso (por ejemplo, `/usuario/larry`), que de nuevo devuelve el documento que representa al recurso. Este segundo enfoque facilita el uso de algunas de las características que proporciona HTTP, como el soporte para la caché de recursos (mantener una copia de un recurso en el cliente para un acceso rápido). Los conceptos utilizados en HTTP, que están bien diseñados, pueden proporcionar un conjunto útil de principios para diseñar la interfaz de tu servidor.
 
 ## Seguridad y HTTPS
 
@@ -283,28 +283,28 @@ Muchos tipos de campos utilizan la etiqueta `<input>`. El atributo `type` de est
 
 {{table {cols: [1,5]}}}
 
-| `texto`    | Un campo de una línea ((campo de texto))
-| `contraseña` | Igual que `texto` pero oculta el texto que se escribe
-| `casilla de verificación` | Un interruptor de encendido/apagado
+| `text`    | Un ((campo de texto)) de una línea
+| `password` | Igual que `text`, pero oculta lo que se escribe
+| `checkbox` | Una casilla de verificación
 | `color`   | Un color
-| `fecha`   | Una fecha de calendario
+| `date`    | Una fecha de calendario
 | `radio`   | (Parte de) un campo de ((opción múltiple))
-| `archivo` | Permite al usuario elegir un archivo de su computadora
+| `file`    | Permite al usuario elegir un archivo de su computadora
 
 {{index "atributo valor", "atributo marcado", "formulario (etiqueta HTML)"}}
 
 Los campos de formulario no necesariamente tienen que aparecer en una etiqueta `<form>`. Puedes ponerlos en cualquier parte de una página. Campos sin formulario no pueden ser ((enviado))s (solo un formulario en su totalidad puede), pero al responder a la entrada con JavaScript, a menudo no queremos enviar nuestros campos de forma normal de todos modos.
 
 ```{lang: html}
-<p><input type="texto" value="abc"> (texto)</p>
-<p><input type="contraseña" value="abc"> (contraseña)</p>
-<p><input type="casilla de verificación" checked> (casilla de verificación)</p>
-<p><input type="color" value="naranja"> (color)</p>
-<p><input type="fecha" value="2023-10-13"> (fecha)</p>
+<p><input type="text" value="abc"> (texto)</p>
+<p><input type="password" value="abc"> (contraseña)</p>
+<p><input type="checkbox" checked> (casilla de verificación)</p>
+<p><input type="color" value="#ffa500"> (color)</p>
+<p><input type="date" value="2023-10-13"> (fecha)</p>
 <p><input type="radio" value="A" name="elección">
    <input type="radio" value="B" name="elección" checked>
    <input type="radio" value="C" name="elección"> (radio)</p>
-<p><input type="archivo"> (archivo)</p>
+<p><input type="file"> (archivo)</p>
 ```
 
 {{if book
@@ -425,20 +425,26 @@ Cuando un programa está en proceso de manejar una acción provocada por algún 
 
 {{index "objeto similar a un array", "formulario (etiqueta HTML)", "propiedad formulario", "propiedad elementos"}}
 
-Cuando un ((field)) está contenido en un elemento `<form>`, su elemento DOM tendrá una propiedad `form` que enlaza de vuelta al elemento DOM del formulario. El elemento `<form>`, a su vez, tiene una propiedad llamada `elements` que contiene una colección similar a un array de los campos dentro de él.
+Cuando un ((campo)) está contenido en un elemento `<form>`, su elemento DOM tendrá una propiedad `form` que enlaza de vuelta al elemento DOM del formulario. El elemento `<form>`, a su vez, tiene una propiedad llamada `elements` que contiene una colección similar a un array de los campos dentro de él.
 
 {{index "elements property", "name attribute"}}
 
-El atributo `name` de un campo de formulario determina la forma en que se identificará su valor cuando se ((submit))ee el formulario. También se puede utilizar como nombre de propiedad al acceder a la propiedad `elements` del formulario, la cual actúa tanto como un objeto similar a un array (accesible por número) como un ((mapa)) (accesible por nombre).
+El atributo `name` de un campo de formulario determina la forma en que se identificará su valor cuando se envía el formulario. También se puede utilizar como nombre de propiedad al acceder a la propiedad `elements` del formulario, la cual actúa tanto como un objeto similar a un array (accesible por número) como un ((mapa)) (accesible por nombre).
 
 ```{lang: html}
-<form action="ejemplo/enviar.html">
-  Nombre: <input type="text" name="nombre"><br>
-  Contraseña: <input type="password" name="contraseña"><br>
-  <button type="submit">Ingresar</button>
+<form method="post">
+  <label>Nombre: <input type="text" name="nombre"></label><br>
+  <label>Contraseña de prueba:
+    <input type="password" name="contraseña" autocomplete="new-password">
+  </label><br>
+  <button type="submit">Probar</button>
 </form>
 <script>
   let formulario = document.querySelector("form");
+  formulario.addEventListener("submit", evento => {
+    evento.preventDefault();
+    console.log("Ejemplo local. No se ha enviado ningún dato.");
+  });
   console.log(formulario.elements[1].type);
   // → password
   console.log(formulario.elements.contraseña.type);
@@ -450,7 +456,7 @@ El atributo `name` de un campo de formulario determina la forma en que se identi
 
 {{index "button (HTML tag)", "type attribute", submit, "enter key"}}
 
-Un botón con un atributo `type` de `submit` hará que, al presionarlo, se submita el formulario. Presionar [enter]{keyname} cuando un campo de formulario está enfocado tendrá el mismo efecto.
+Pulsar un botón de tipo `submit` inicia el envío del formulario. También puedes pulsar [enter]{keyname} desde un campo de texto. En este ejemplo, `preventDefault` cancela el envío para que los datos de prueba se queden en el navegador.
 
 {{index "submit event", "event handling", "preventDefault method", "page reload", "GET method", "POST method"}}
 
@@ -737,6 +743,12 @@ Los navegadores aplican un límite en el tamaño de los datos que un sitio puede
 
 El siguiente código implementa una aplicación rudimentaria de toma de notas. Mantiene un conjunto de notas con nombres y permite al usuario editar notas y crear nuevas.
 
+{{if interactive
+
+En el editor del libro, los ejemplos se ejecutan en un entorno aislado con almacenamiento temporal. Para comprobar que las notas se conservan al recargar la página, guarda el ejemplo en un archivo HTML y ábrelo desde un servidor local.
+
+if}}
+
 ```{lang: html, startCode: true}
 Notas: <select></select> <button>Añadir</button><br>
 <textarea style="width: 100%"></textarea>
@@ -801,9 +813,9 @@ Existe otro objeto, similar a `localStorage`, llamado `sessionStorage`. La difer
 
 ## Resumen
 
-En este capítulo, discutimos cómo funciona el protocolo HTTP. Un _cliente_ envía una solicitud, que contiene un método (generalmente `GET`) y una ruta que identifica un recurso. El _servidor_ luego decide qué hacer con la solicitud y responde con un código de estado y un cuerpo de respuesta. Tanto las solicitudes como las respuestas pueden contener encabezados que proporcionan información adicional.La interfaz a través de la cual JavaScript del navegador puede realizar solicitudes HTTP se llama `fetch`. Realizar una solicitud se ve así:
+En este capítulo, discutimos cómo funciona el protocolo HTTP. Un _cliente_ envía una solicitud, que contiene un método (generalmente `GET`) y una ruta que identifica un recurso. El _servidor_ luego decide qué hacer con la solicitud y responde con un código de estado y un cuerpo de respuesta. Tanto las solicitudes como las respuestas pueden contener encabezados que proporcionan información adicional. La interfaz a través de la cual JavaScript del navegador puede realizar solicitudes HTTP se llama `fetch`. Realizar una solicitud se ve así:
 
-```js
+```{test: no}
 fetch("/18_http.html").then(r => r.text()).then(text => {
   console.log(`La página comienza con ${text.slice(0, 15)}`);
 });
@@ -831,7 +843,7 @@ Una de las cosas que HTTP puede hacer es la _negociación de contenido_. El enca
 
 {{index "tipo MIME"}}
 
-La URL [_https://eloquentjavascript.net/author_](https://eloquentjavascript.net/author) está configurada para responder ya sea con texto sin formato, HTML o JSON, dependiendo de lo que pida el cliente. Estos formatos están identificados por los _((tipos de medios))_ estandarizados `text/plain`, `text/html` y `application/json`.
+La [URL de ejemplo con datos del autor](https://eloquentjavascript.net/author) está configurada para responder ya sea con texto sin formato, HTML o JSON, dependiendo de lo que pida el cliente. Estos formatos están identificados por los _((tipos de medios))_ estandarizados `text/plain`, `text/html` y `application/json`.
 
 {{index "propiedad headers", "función fetch"}}
 

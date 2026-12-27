@@ -437,23 +437,23 @@ Curiosamente, la forma en que lo haremos se parece un poco al código de ((búsq
 const alrededor = [{dx: -1, dy: 0}, {dx: 1, dy: 0},
                 {dx: 0, dy: -1}, {dx: 0, dy: 1}];
 
-function rellenar({x, y}, estado, despachar) {
-  let colorObjetivo = estado.imagen.pixel(x, y);
+function fill({x, y}, estado, despachar) {
+  let colorObjetivo = estado.picture.pixel(x, y);
   let dibujados = [{x, y, color: estado.color}];
   let visitados = new Set();
   for (let hecho = 0; hecho < dibujados.length; hecho++) {
     for (let {dx, dy} of alrededor) {
       let x = dibujados[hecho].x + dx, y = dibujados[hecho].y + dy;
-      if (x >= 0 && x < estado.imagen.ancho &&
-          y >= 0 && y < estado.imagen.alto &&
+      if (x >= 0 && x < estado.picture.width &&
+          y >= 0 && y < estado.picture.height &&
           !visitados.has(x + "," + y) &&
-          estado.imagen.pixel(x, y) == colorObjetivo) {
+          estado.picture.pixel(x, y) == colorObjetivo) {
         dibujados.push({x, y, color: estado.color});
         visitados.add(x + "," + y);
       }
     }
   }
-  despachar({imagen: estado.imagen.dibujar(dibujados)});
+  despachar({picture: estado.picture.draw(dibujados)});
 }
 ```
 
@@ -464,10 +464,12 @@ El array de píxeles dibujados funciona como la ((lista de trabajo)) de la funci
 La última ((herramienta)) es un ((selector de color)), que te permite apuntar a un color en la imagen para usarlo como color de dibujo actual.
 
 ```{includeCode: true}
-function seleccionar(pos, estado, despachar) {
-  despachar({color: estado.imagen.pixel(pos.x, pos.y)});
+function pick(pos, estado, despachar) {
+  despachar({color: estado.picture.pixel(pos.x, pos.y)});
 }
-```## Guardar y cargar
+```
+
+## Guardar y cargar
 
 Cuando hemos dibujado nuestra obra maestra, querríamos guardarla para más tarde. Deberíamos añadir un botón para descargar la imagen actual como un archivo de imagen. Este control proporciona ese botón:
 
@@ -682,7 +684,7 @@ function startPixelEditor({state = startState,
 
 {{index "enlaces destructurantes", "operador =", [propiedad, acceso]}}
 
-Cuando desestructuras un objeto o un array, puedes usar `=` después de un nombre de enlace para darle al enlace un ((valor predeterminado)), que se usa cuando la propiedad está ausente o tiene `undefined`. La función `startPixelEditor` hace uso de esto para aceptar un objeto con varias propiedades opcionales como argumento. Si, por ejemplo, no proporcionas una propiedad `tools`, entonces `tools` estará vinculado a `baseTools`.Así es como obtenemos un editor real en la pantalla:
+Cuando desestructuras un objeto o un array, puedes usar `=` después de un nombre de enlace para darle al enlace un ((valor predeterminado)), que se usa cuando la propiedad está ausente o tiene `undefined`. La función `startPixelEditor` hace uso de esto para aceptar un objeto con varias propiedades opcionales como argumento. Si, por ejemplo, no proporcionas una propiedad `tools`, entonces `tools` estará vinculado a `baseTools`. Así es como obtenemos un editor real en la pantalla:
 
 ```{lang: html, startCode: true}
 <div></div>
@@ -712,7 +714,7 @@ Y aunque la situación definitivamente está mejorando, en su mayoría lo hace e
 
 La tecnología nunca existe en un vacío; estamos limitados por nuestras herramientas y los factores sociales, económicos e históricos que las produjeron. Esto puede ser molesto, pero generalmente es más productivo tratar de construir una buena comprensión de cómo funciona la realidad técnica _existente_ y por qué es como es, que luchar contra ella o esperar otra realidad.
 
-Nuevas ((abstracciones)) _pueden_ ser útiles. El modelo de componente y la convención de flujo de ((datos)) que utilicé en este capítulo es una forma rudimentaria de eso. Como se mencionó, hay bibliotecas que intentan hacer la programación de interfaces de usuario más agradable. En el momento de escribir esto, [React](https://reactjs.org/) y [Svelte](https://svelte.dev/) son opciones populares, pero hay toda una industria de tales marcos. Si estás interesado en programar aplicaciones web, recomiendo investigar algunos de ellos para comprender cómo funcionan y qué beneficios proporcionan.
+Nuevas ((abstracciones)) _pueden_ ser útiles. El modelo de componente y la convención de flujo de ((datos)) que utilicé en este capítulo es una forma rudimentaria de eso. Como se mencionó, hay bibliotecas que intentan hacer la programación de interfaces de usuario más agradable. En el momento de escribir esto, [React](https://react.dev/) y [Svelte](https://svelte.dev/) son opciones populares, pero hay toda una industria de tales marcos. Si estás interesado en programar aplicaciones web, recomiendo investigar algunos de ellos para comprender cómo funcionan y qué beneficios proporcionan.
 
 ## Ejercicios
 

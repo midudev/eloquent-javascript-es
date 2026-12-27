@@ -1,4 +1,9 @@
 <!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Example form target</title>
 
 <body style="font-family: arial">
@@ -14,13 +19,9 @@
 <p style="color: #777">(Note that this page is just an illustration. No actual message was delivered anywhere.)</p>
 
 <script>
-  function param(name) {
-    var f = new RegExp("\\b" + name + "=([^&]+)").exec(document.location.search);
-    if (f) return decodeURIComponent(f[1].replace(/\+/g, " "));
-  }
-
-  var username = param("name");
-  var message = param("message");
+  const params = new URLSearchParams(location.search);
+  const username = params.get("name");
+  const message = params.get("message");
 
   if (username)
     document.querySelector("#name").innerText = " " + username;

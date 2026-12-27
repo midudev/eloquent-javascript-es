@@ -118,7 +118,7 @@ async function pollTalks(update) {
   for (;;) {
     let response;
     try {
-      response = await fetchOK("/charlas", {
+      response = await fetchOK("/talks", {
         headers: tag && {"If-None-Match": tag,
                          "Prefer": "wait=90"}
       });
