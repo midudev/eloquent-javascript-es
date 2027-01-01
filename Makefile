@@ -17,11 +17,23 @@ html/%.html: %.md $(SOURCES) $(wildcard img/*.jpg img/*.png img/*.svg) \
 	bun src/build_code.mjs $<
 	bun src/render_html.mjs $< > $@.tmp && mv $@.tmp $@
 
-test: html
-	@set -e; for F in $(CHAPTERS); do echo Testing $$F:; TZ=Europe/Madrid node src/run_tests.mjs $$F.md; done
-	@bun src/check_links.mjs
-	@bun test
+test:
+	@$(MAKE) -j4 check-examples check-links check-site
 	@echo Done.
+
+# Make can render independent chapters concurrently. All checks share the
+# completed HTML build, including the code files used by the examples.
+.PHONY: check-examples check-links check-site
+check-examples check-links check-site: html
+
+check-examples:
+	@TZ=Europe/Madrid node src/run_tests.mjs $(SOURCES)
+
+check-links:
+	@bun src/check_links.mjs
+
+check-site:
+	@bun test
 
 tex: $(foreach CHAP,$(CHAPTERS),pdf/$(CHAP).tex) pdf/hints.tex $(patsubst img/%.svg,img/generated/%.pdf,$(SVGS))
 
